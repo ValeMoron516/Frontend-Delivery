@@ -1,0 +1,25 @@
+{
+  "name": "frontend-delivery",
+  "version": "1.0.0",
+  "description": "Base compartida Astro para DeliveryApp",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ValeMoron516/Frontend-Delivery.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/ValeMoron516/Frontend-Delivery/issues"
+  },
+  "homepage": "https://github.com/ValeMoron516/Frontend-Delivery#readme",
+  "dependencies": {
+    "astro": "^7.4.5"
+  }
+}
