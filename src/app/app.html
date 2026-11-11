@@ -1,33 +1,45 @@
-<div class="layout-principal">
-  <header class="barra-superior">
-    <div class="contenedor-header">
-      <div class="marca">
-        <span class="icono-marca">📦</span>
-        <h1>{{ tituloProyecto }}</h1>
-      </div>
-      <nav class="navegacion">
-        <a routerLink="/productos" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Listado</a>
-        <a routerLink="/productos/nuevo" routerLinkActive="activo">+ Nuevo Producto</a>
+﻿<div class="da-shell">
+  <aside class="da-sidebar" aria-label="Menú principal">
+    <a class="da-brand" routerLink="/" aria-label="DeliveryApp, ir al inicio">
+      <img src="/branding/delivery-mark.svg" alt="" width="42" height="42" />
+      <span>
+        <strong>Delivery<span>App</span></strong>
+        <small>Panel logístico</small>
+      </span>
+    </a>
 
-        @if (authService.estaAutenticado()) {
-          <a routerLink="/login" routerLinkActive="activo" class="badge-jwt activo-jwt">
-            🔑 JWT: {{ authService.usuarioActual() }}
-          </a>
-        } @else {
-          <a routerLink="/login" routerLinkActive="activo" class="badge-jwt">
-            🔐 Login (JWT)
-          </a>
-        }
-      </nav>
+    <div class="da-nav-label">NAVEGACIÓN</div>
+    <nav class="da-nav">
+      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">
+        <span class="da-nav-icon"><app-ui-icon name="home" /></span>
+        Inicio
+      </a>
+    </nav>
+
+    <div class="da-nav-label">ACCESO</div>
+    <nav class="da-nav">
+      <a routerLink="/login" routerLinkActive="active">
+        <span class="da-nav-icon"><app-ui-icon name="login" /></span>
+        Iniciar sesión
+      </a>
+    </nav>
+
+    <div class="da-side-bottom">
+      <span class="da-indicator"></span>
+      DeliveryApp
     </div>
-  </header>
+  </aside>
 
-  <main class="contenido-principal">
-    <!-- Acá Angular inyecta el componente que corresponda según la ruta activa (app.routes.ts) -->
-    <router-outlet />
-  </main>
+  <div class="da-workspace">
+    <header class="da-topbar">
+      <div>
+        <span class="da-eyebrow">DELIVERYAPP</span>
+        <span class="da-top-title">Panel de gestión</span>
+      </div>
+    </header>
 
-  <footer class="pie-pagina">
-    <p>Proyecto Base Angular 22 + Spring Boot (Puerto 8000 + JWT) + PostgreSQL</p>
-  </footer>
+    <main class="da-content">
+      <router-outlet />
+    </main>
+  </div>
 </div>

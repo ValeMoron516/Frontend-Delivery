@@ -1,15 +1,14 @@
-import { Component, inject } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from './core/services/auth.service';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { UiIconComponent } from './shared/ui-icon.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, UiIconComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
-  readonly authService = inject(AuthService);
-  readonly tituloProyecto = 'Gestión de Inventario - 3° Año Software';
+  readonly appName = 'DeliveryApp';
 }
