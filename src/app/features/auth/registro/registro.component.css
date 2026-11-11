@@ -1,0 +1,17 @@
+.registro-card { max-width: 720px; margin: 20px auto; padding: 32px; border-radius: 20px; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 12px 32px rgba(15,23,42,.05); }
+.registro-header { margin-bottom: 26px; }
+.etiqueta { color: #2563eb; font-size: 12px; font-weight: 800; letter-spacing: .09em; }
+h1 { color: #10213e; font-size: 30px; margin: 8px 0; }
+p { color: #64748b; }
+form { display: grid; gap: 18px; }
+.dos-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.campo { display: grid; gap: 8px; }
+label { font-weight: 650; font-size: 14px; color: #20314c; }
+input { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 11px; background: #fff; padding: 13px; font: inherit; }
+input:focus { outline: 2px solid rgba(37,99,235,.25); border-color: #2563eb; }
+button { margin-top: 6px; padding: 14px; border: 0; border-radius: 11px; background: #2563eb; color: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.error { border: 1px solid #fecaca; border-radius: 10px; background: #fff1f2; color: #9f1239; padding: 12px; }
+.pie { margin: 22px 0 0; text-align: center; }
+a { font-weight: 700; color: #1d4ed8; }
+@media (max-width: 600px) { .registro-card { padding: 20px; } .dos-columnas { grid-template-columns: 1fr; } }

@@ -17,3 +17,20 @@ export interface LoginResponse {
   rol?: string;
   email?: string;
 }
+
+/** Datos que acepta POST /api/v1/auth/registro. */
+export interface RegistroClienteRequest {
+  nombre: string;
+  apellido: string;
+  telefono: string;
+  email: string;
+  password: string;
+}
+
+export interface SesionDeliveryResponse {
+  token: string;
+  usuarioId: number;
+  nombre: string;
+  email: string;
+  roles: string[];
+}

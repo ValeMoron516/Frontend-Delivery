@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginRequest, LoginResponse } from '../models/auth.model';
+import { LoginRequest, LoginResponse, RegistroClienteRequest, SesionDeliveryResponse } from '../models/auth.model';
 
 /**
  * Servicio encargado de la Autenticación contra Spring Security (JWT).
@@ -15,7 +15,14 @@ export class AuthService {
   private readonly http = inject(HttpClient);
 
   // Endpoint de login en Spring Boot (ajustar si en tu Controller es /api/v1/auth/login)
-  private readonly authUrl = `${environment.apiUrl}/auth/login`;
+  private readonly authUrl = `${environment.apiUrl}/api/v1/auth/login`;
+
+  /** Registrar cliente en el backend y utilizar el JWT que devuelve la API. */
+  registrarCliente(datos: RegistroClienteRequest): Observable<SesionDeliveryResponse> {
+    return this.http.post<SesionDeliveryResponse>(
+      `${environment.apiUrl}/api/v1/auth/registro`, datos
+    ).pipe(tap((sesion) => this.guardarSesion(sesion.token, sesion.email)));
+  }
 
   private readonly TOKEN_KEY = 'token';
   private readonly USER_KEY = 'usuario_email';

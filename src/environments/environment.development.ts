@@ -1,6 +1,5 @@
-// ConfiguraciÃ³n de variables de entorno para Desarrollo (cuando corremos `npm start` o `ng serve`)
-// AcÃ¡ definimos la URL base donde corre nuestro backend en Spring Boot.
+// Angular envía /api/v1 al proxy local para evitar problemas de CORS.
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:8080'
+  apiUrl: ''
 };

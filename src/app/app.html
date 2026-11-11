@@ -1,4 +1,4 @@
-﻿<div class="da-shell">
+<div class="da-shell">
   <aside class="da-sidebar" aria-label="Menú principal">
     <a class="da-brand" routerLink="/" aria-label="DeliveryApp, ir al inicio">
       <img src="/branding/delivery-mark.svg" alt="" width="42" height="42" />
@@ -14,10 +14,18 @@
         <span class="da-nav-icon"><app-ui-icon name="home" /></span>
         Inicio
       </a>
+      <a routerLink="/envios/cotizar" routerLinkActive="active">
+        <span class="da-nav-icon"><app-ui-icon name="calculator" /></span>
+        Cotizar envío
+      </a>
     </nav>
 
     <div class="da-nav-label">ACCESO</div>
     <nav class="da-nav">
+      <a routerLink="/registro" routerLinkActive="active">
+        <span class="da-nav-icon"><app-ui-icon name="user-plus" /></span>
+        Crear cuenta
+      </a>
       <a routerLink="/login" routerLinkActive="active">
         <span class="da-nav-icon"><app-ui-icon name="login" /></span>
         Iniciar sesión
