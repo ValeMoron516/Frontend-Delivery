@@ -107,10 +107,10 @@
         @for (opcion of resultado.opciones; track opcion.tarifaId) {
           <div class="option" [class.recommended]="opcion.recomendada">
             <div><strong>{{ opcion.tipoVehiculo }}</strong><small>{{ opcion.disponibleAhora ? 'Repartidor disponible ahora' : 'Sin disponibilidad inmediata' }}</small></div>
-            <div class="option-right"><strong>{{ opcion.precio | currency:'ARS':'symbol':'1.2-2' }}</strong>@if (opcion.recomendada) {<span>Recomendada</span>}</div>
+            <div class="option-right"><strong>{{ opcion.precio | currency:'ARS':'symbol':'1.2-2' }}</strong>@if (opcion.recomendada) {<span>Recomendada</span>}<button type="button" class="choose-option" (click)="elegirOpcion(opcion.tarifaId)">Elegir y revisar</button></div>
           </div>
         } @empty { <p class="help">No se encontraron opciones compatibles.</p> }
-        <p class="footnote">Esta pantalla solo cotiza; la solicitud y aceptación del precio se implementan en la etapa 3.</p>
+        <p class="footnote">La cotización no crea ningún envío. Elegí una opción y confirmá en la siguiente pantalla. La disponibilidad no queda reservada.</p>
       } @else {
         <div class="empty"><app-ui-icon name="package" /><strong>Tu cotización aparecerá aquí</strong><p>Completá el formulario y consultá las tarifas disponibles.</p></div>
       }

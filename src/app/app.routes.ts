@@ -5,6 +5,9 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { InicioComponent } from './shared/inicio.component';
 import { RegistroClienteComponent } from './features/auth/registro/registro.component';
 import { CotizacionEnvioComponent } from './features/envios/cotizacion/cotizacion.component';
+import { SolicitudEnvioComponent } from './features/envios/solicitud/solicitud.component';
+import { MisEnviosComponent } from './features/envios/mis-envios/mis-envios.component';
+import { SeguimientoEnvioComponent } from './features/envios/seguimiento/seguimiento.component';
 import { DeliveryComoFuncionaPage, DeliveryPanelPage, DeliverySectionPage } from './features/delivery-design.pages';
 
 export const routes: Routes = [
@@ -20,19 +23,9 @@ export const routes: Routes = [
     {titulo:'Mis envíos',texto:'Listado e historial de solicitudes realizadas.',icono:'list',ruta:'/envios/mis-envios'},
     {titulo:'Seguimiento',texto:'Etapas registradas, sin geolocalización.',icono:'clock',ruta:'/envios/seguimiento'}
   ]}},
-  { path:'envios/solicitar', component:DeliverySectionPage, canActivate:[authGuard],data:{area:'ENVÍOS · SOLICITUD',titulo:'Solicitar un envío',descripcion:'Un espacio para confirmar los datos de un envío.',resumen:'La confirmación quedará conectada al proceso de cotización validado, sin crear pedidos desde esta pantalla preliminar.',icono:'package',opciones:[
-    {titulo:'1. Cotizá primero',texto:'Completá las direcciones y los datos del paquete.',icono:'calculator',ruta:'/envios/cotizar'},
-    {titulo:'2. Confirmación',texto:'En la siguiente etapa habilitaremos la revisión y aceptación del precio.',icono:'check'}
-  ]}},
-  { path:'envios/mis-envios', component:DeliverySectionPage, canActivate:[authGuard],data:{area:'ENVÍOS · HISTORIAL',titulo:'Mis envíos',descripcion:'Consultá tus solicitudes y entregas.',resumen:'Preparado para mostrar datos reales del backend y filtros por estado, sin insertar registros de ejemplo.',icono:'list',opciones:[
-    {titulo:'Solicitudes',texto:'Envíos registrados por tu cuenta.',icono:'package'},
-    {titulo:'Entregas',texto:'Historial de etapas de cada envío.',icono:'check'},
-    {titulo:'Seguimiento',texto:'Consulta por estado registrado.',icono:'clock',ruta:'/envios/seguimiento'}
-  ]}},
-  { path:'envios/seguimiento', component:DeliverySectionPage, canActivate:[authGuard],data:{area:'ENVÍOS · SEGUIMIENTO',titulo:'Seguimiento por etapas',descripcion:'Conocé el progreso de cada envío.',resumen:'El estado se mostrará a partir de los registros del repartidor. No se utilizarán mapas ni GPS.',icono:'clock',opciones:[
-    {titulo:'Estado actual',texto:'Última etapa confirmada por el sistema.',icono:'clock'},
-    {titulo:'Historial',texto:'Secuencia y fecha de los cambios de estado.',icono:'list'}
-  ]}},
+  { path:'envios/solicitar', component:SolicitudEnvioComponent, canActivate:[authGuard] },
+  { path:'envios/mis-envios', component:MisEnviosComponent, canActivate:[authGuard] },
+  { path:'envios/seguimiento', component:SeguimientoEnvioComponent, canActivate:[authGuard] },
   { path:'repartidores', component:DeliverySectionPage, canActivate:[authGuard, gestionRepartidoresGuard],data:{area:'REPARTIDORES',titulo:'Gestión de repartidores',descripcion:'Perfiles, vehículos, disponibilidad y entregas.',resumen:'Estructura preparada para conectar asignaciones, registro de etapas e historial de ganancias con permisos según rol.',icono:'truck',opciones:[
     {titulo:'Perfiles y vehículos',texto:'Información y vehículos de los repartidores.',icono:'truck'},
     {titulo:'Disponibilidad',texto:'Gestión del estado disponible u ocupado.',icono:'clock'},

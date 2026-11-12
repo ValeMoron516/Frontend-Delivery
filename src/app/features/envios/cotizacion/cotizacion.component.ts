@@ -2,7 +2,8 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { SolicitudBorradorService } from '../../../core/services/solicitud-borrador.service';
 import { finalize, switchMap, timeout } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { EnvioService } from '../../../core/services/envio.service';
@@ -33,6 +34,8 @@ interface Direccion {
 })
 export class CotizacionEnvioComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly router = inject(Router);
+  private readonly borrador = inject(SolicitudBorradorService);
   private readonly http = inject(HttpClient);
   private readonly envios = inject(EnvioService);
   private readonly apiUrl = `${environment.apiUrl}/api/v1`;
@@ -182,6 +185,21 @@ export class CotizacionEnvioComponent implements OnInit {
           this.cdr.markForCheck();
         }
       });
+  }
+
+  elegirOpcion(tarifaId: number): void {
+    const opcion = this.cotizacion?.opciones.find(o => o.tarifaId === tarifaId);
+    if (!opcion || this.paquete.clienteId <= 0) return;
+    const origen = this.direcciones.find(d => d.id === this.paquete.direccionOrigenId);
+    const destino = this.direcciones.find(d => d.id === this.paquete.direccionDestinoId);
+    if (!origen || !destino) return;
+    this.borrador.guardar({
+      paquete: { ...this.paquete, descripcionPaquete: this.paquete.descripcionPaquete.trim() },
+      opcion: { ...opcion },
+      origen: this.etiquetaDireccion(origen),
+      destino: this.etiquetaDireccion(destino)
+    });
+    void this.router.navigate(['/envios/solicitar']);
   }
 
   invalidarCotizacion(): void { this.cotizacion = null; this.errorCotizacion = ''; }
