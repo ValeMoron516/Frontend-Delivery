@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -21,11 +21,15 @@ export class AuthService {
   registrarCliente(datos: RegistroClienteRequest): Observable<SesionDeliveryResponse> {
     return this.http.post<SesionDeliveryResponse>(
       `${environment.apiUrl}/api/v1/auth/registro`, datos
-    ).pipe(tap((sesion) => this.guardarSesion(sesion.token, sesion.email)));
+    ).pipe(tap((sesion) => this.guardarSesion(sesion.token, sesion.email, sesion.roles)));
   }
 
   private readonly TOKEN_KEY = 'token';
   private readonly USER_KEY = 'usuario_email';
+  private readonly ROLES_KEY = 'usuario_roles';
+  readonly rolesActuales = signal<string[]>(this.leerRoles());
+  readonly esAdministrador = computed(() => this.rolesActuales().some(rol => rol === 'ADMIN' || rol === 'ADMINISTRADOR'));
+  readonly esRepartidor = computed(() => this.rolesActuales().includes('REPARTIDOR')); 
 
   // Signal reactivo para que la barra de navegación sepa en todo momento si hay sesión activa
   estaAutenticado = signal<boolean>(this.tieneTokenGuardado());
@@ -38,7 +42,7 @@ export class AuthService {
   login(credenciales: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(this.authUrl, credenciales).pipe(
       tap((respuesta) => {
-        this.guardarSesion(respuesta.token, credenciales.email);
+        this.guardarSesion(respuesta.token, credenciales.email, respuesta.rol ? [respuesta.rol] : ['CLIENTE']);
       })
     );
   }
@@ -58,7 +62,7 @@ export class AuthService {
       rol: 'ADMIN'
     };
 
-    this.guardarSesion(respuestaMock.token, email);
+    this.guardarSesion(respuestaMock.token, email, ['ADMIN']);
     return of(respuestaMock);
   }
 
@@ -68,6 +72,8 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
+    localStorage.removeItem(this.ROLES_KEY);
+    this.rolesActuales.set([]);
     this.estaAutenticado.set(false);
     this.usuarioActual.set(null);
   }
@@ -79,11 +85,21 @@ export class AuthService {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
-  private guardarSesion(token: string, email: string): void {
+  private guardarSesion(token: string, email: string, roles: string[] = ['CLIENTE']): void {
     localStorage.setItem(this.TOKEN_KEY, token);
     localStorage.setItem(this.USER_KEY, email);
+    const rolesNormalizados = roles.map(rol => rol.toUpperCase().replace(/^ROLE_/, ''));
+    localStorage.setItem(this.ROLES_KEY, JSON.stringify(rolesNormalizados));
+    this.rolesActuales.set(rolesNormalizados);
     this.estaAutenticado.set(true);
     this.usuarioActual.set(email);
+  }
+
+  private leerRoles(): string[] {
+    try {
+      const valor = JSON.parse(localStorage.getItem(this.ROLES_KEY) ?? '[]');
+      return Array.isArray(valor) ? valor.filter((rol): rol is string => typeof rol === 'string') : [];
+    } catch { return []; }
   }
 
   private tieneTokenGuardado(): boolean {
