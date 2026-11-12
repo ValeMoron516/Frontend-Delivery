@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { RepartidoresPanelComponent } from './features/repartidores/repartidores-panel.component';
 import { authGuard } from './core/guards/auth.guard';
 import { gestionRepartidoresGuard, administracionGuard } from './core/guards/role.guard';
 import { LoginComponent } from './features/auth/login/login.component';
@@ -26,12 +27,7 @@ export const routes: Routes = [
   { path:'envios/solicitar', component:SolicitudEnvioComponent, canActivate:[authGuard] },
   { path:'envios/mis-envios', component:MisEnviosComponent, canActivate:[authGuard] },
   { path:'envios/seguimiento', component:SeguimientoEnvioComponent, canActivate:[authGuard] },
-  { path:'repartidores', component:DeliverySectionPage, canActivate:[authGuard, gestionRepartidoresGuard],data:{area:'REPARTIDORES',titulo:'Gestión de repartidores',descripcion:'Perfiles, vehículos, disponibilidad y entregas.',resumen:'Estructura preparada para conectar asignaciones, registro de etapas e historial de ganancias con permisos según rol.',icono:'truck',opciones:[
-    {titulo:'Perfiles y vehículos',texto:'Información y vehículos de los repartidores.',icono:'truck'},
-    {titulo:'Disponibilidad',texto:'Gestión del estado disponible u ocupado.',icono:'clock'},
-    {titulo:'Asignaciones',texto:'Consulta y aceptación de solicitudes.',icono:'package'},
-    {titulo:'Entregas y ganancias',texto:'Registro de etapas e historial económico.',icono:'check'}
-  ]}},
+  { path:'repartidores', component:RepartidoresPanelComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
   { path:'tarifas', component:DeliverySectionPage, canActivate:[authGuard, administracionGuard],data:{area:'TARIFAS',titulo:'Tarifas y precios',descripcion:'Valores claros y reglas consistentes para cada envío.',resumen:'El cálculo definitivo se realiza en Spring Boot: tarifa base + peso + volumen + vehículo y recargos acordados. La distancia no interviene.',icono:'tag',opciones:[
     {titulo:'Tarifa base',texto:'Valor inicial definido en el sistema.',icono:'tag'},
     {titulo:'Peso y volumen',texto:'Recargos basados en las características del paquete.',icono:'package'},

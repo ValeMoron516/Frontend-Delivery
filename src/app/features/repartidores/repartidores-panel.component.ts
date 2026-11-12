@@ -1,0 +1,108 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { finalize, forkJoin, of, switchMap } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RepartidoresService } from '../../core/services/repartidores.service';
+import { EnvioRepartidor, GananciaRepartidor, OfertaRepartidor, RepartidorPerfil, SesionRepartidor } from '../../core/models/repartidor.model';
+
+@Component({
+  selector: 'app-repartidores-panel', standalone: true, imports: [CommonModule, FormsModule],
+  templateUrl: './repartidores-panel.component.html',
+  styleUrl: './repartidores-panel.component.css'
+})
+export class RepartidoresPanelComponent implements OnInit {
+  private readonly api = inject(RepartidoresService);
+  private readonly cd = inject(ChangeDetectorRef);
+  sesion: SesionRepartidor | null = null;
+  perfil: RepartidorPerfil | null = null;
+  activos: EnvioRepartidor[] = [];
+  ofertas: OfertaRepartidor[] = [];
+  ganancias: GananciaRepartidor[] = [];
+  balance: number | null = null;
+  cargando = true;
+  ocupada = false;
+  mensaje = '';
+  error = '';
+  nombreReceptor: Record<number, string> = {};
+  observaciones: Record<number, string> = {};
+  vehiculoId: number | null = null;
+  esRepartidor = false;
+  ngOnInit(): void { this.cargar(); }
+  private actualizar(): void { this.cd.markForCheck(); }
+  cargar(): void {
+    this.cargando = true; this.error = ''; this.mensaje = ''; this.actualizar();
+    this.api.sesion().pipe(switchMap(s => {
+      this.sesion = s;
+      this.esRepartidor = s.roles.some(r => r.replace('ROLE_', '').toUpperCase() === 'REPARTIDOR');
+      if (!this.esRepartidor) {
+        return of({
+          perfil: null as RepartidorPerfil | null,
+          activos: [] as EnvioRepartidor[],
+          ofertas: [] as OfertaRepartidor[],
+          ganancias: { data: [] as GananciaRepartidor[] },
+          balance: null as number | null
+        });
+      }
+      return forkJoin({
+        perfil: this.api.perfil(s.usuarioId),
+        activos: this.api.misEnvios(),
+        ofertas: this.api.ofertas(),
+        ganancias: this.api.ganancias(s.usuarioId),
+        balance: this.api.balance(s.usuarioId)
+      });
+    }), finalize(() => { this.cargando = false; this.actualizar(); })).subscribe({
+      next: data => {
+        this.perfil = data.perfil;
+        this.vehiculoId = data.perfil?.vehiculoActId ?? null;
+        this.activos = data.activos;
+        this.ofertas = data.ofertas;
+        this.ganancias = data.ganancias.data;
+        this.balance = data.balance;
+        this.actualizar();
+      },
+      error: e => { this.error = this.errorTexto(e); this.actualizar(); }
+    });
+  }
+  private errorTexto(e: unknown): string {
+    const err = e as HttpErrorResponse;
+    if (err.status === 401) return 'Tu sesión venció. Volvé a iniciar sesión.';
+    if (err.status === 403) return 'Esta cuenta no tiene permisos para consultar el módulo.';
+    if (err.status === 404) return 'No existe un perfil de repartidor habilitado para esta cuenta. Debe crearlo un administrador.';
+    if (err.status === 409) return 'La operación no se pudo completar por el estado actual del envío o vehículo.';
+    return 'No se pudo conectar con el backend. Verificá los servidores y volvé a intentar.';
+  }
+  cambiarDisponibilidad(disponible: boolean): void {
+    if (!this.perfil || this.ocupada) return;
+    this.ejecutar(() => this.api.disponibilidad(this.perfil!.idRepartidor, disponible), p => { this.perfil = p; });
+  }
+  cambiarVehiculo(): void {
+    const id = this.vehiculoId;
+    if (!this.perfil || !id || id < 1 || this.ocupada) return;
+    this.ejecutar(() => this.api.vehiculoActivo(this.perfil!.idRepartidor, id), p => { this.perfil = p; });
+  }
+  aceptar(oferta: OfertaRepartidor): void {
+    if (this.ocupada || !confirm(`¿Aceptar el envío #${oferta.idEnvio}? Esta acción asignará un envío real a tu cuenta.`)) return;
+    this.ejecutar(() => this.api.aceptar(oferta.idEnvio), () => this.cargar());
+  }
+  avanzar(envio: EnvioRepartidor, estado: 'EN_ORIGEN'|'EN_CAMINO'): void {
+    if (this.ocupada || !confirm(`¿Registrar la etapa ${estado.replaceAll('_',' ')} del envío #${envio.idEnvio}?`)) return;
+    this.ejecutar(() => this.api.avanzar(envio.idEnvio, estado), () => this.cargar());
+  }
+  entregar(envio: EnvioRepartidor): void {
+    const nombre = (this.nombreReceptor[envio.idEnvio] || '').trim();
+    if (!nombre) { this.error = 'Ingresá el nombre de quien recibió el paquete.'; return; }
+    if (this.ocupada || !confirm(`¿Confirmar la entrega real del envío #${envio.idEnvio} a ${nombre}?`)) return;
+    this.ejecutar(() => this.api.confirmarEntrega(envio.idEnvio, nombre, this.observaciones[envio.idEnvio] || ''), () => this.cargar());
+  }
+  private ejecutar<T>(operacion: () => import('rxjs').Observable<T>, alCompletar: (resultado: T) => void): void {
+    this.ocupada = true; this.error = ''; this.mensaje = ''; this.actualizar();
+    operacion().pipe(finalize(() => { this.ocupada = false; this.actualizar(); })).subscribe({
+      next: r => { alCompletar(r); this.mensaje = 'Operación registrada correctamente.'; this.actualizar(); },
+      error: e => { this.error = this.errorTexto(e); this.actualizar(); }
+    });
+  }
+  formatoMonto(monto: number | null | undefined): string {
+    return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(monto ?? 0);
+  }
+}
