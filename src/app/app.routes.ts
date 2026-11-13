@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { TarifasPanelComponent } from './features/tarifas/tarifas-panel.component';
 import { RepartidoresPanelComponent } from './features/repartidores/repartidores-panel.component';
 import { authGuard } from './core/guards/auth.guard';
 import { gestionRepartidoresGuard, administracionGuard } from './core/guards/role.guard';
@@ -28,11 +29,6 @@ export const routes: Routes = [
   { path:'envios/mis-envios', component:MisEnviosComponent, canActivate:[authGuard] },
   { path:'envios/seguimiento', component:SeguimientoEnvioComponent, canActivate:[authGuard] },
   { path:'repartidores', component:RepartidoresPanelComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
-  { path:'tarifas', component:DeliverySectionPage, canActivate:[authGuard, administracionGuard],data:{area:'TARIFAS',titulo:'Tarifas y precios',descripcion:'Valores claros y reglas consistentes para cada envío.',resumen:'El cálculo definitivo se realiza en Spring Boot: tarifa base + peso + volumen + vehículo y recargos acordados. La distancia no interviene.',icono:'tag',opciones:[
-    {titulo:'Tarifa base',texto:'Valor inicial definido en el sistema.',icono:'tag'},
-    {titulo:'Peso y volumen',texto:'Recargos basados en las características del paquete.',icono:'package'},
-    {titulo:'Tipos de vehículo',texto:'Precio base según el transporte compatible.',icono:'truck'},
-    {titulo:'Cotización conectada',texto:'Consultá los resultados calculados por Spring Boot.',icono:'calculator',ruta:'/envios/cotizar'}
-  ]}},
+  { path:'tarifas', component:TarifasPanelComponent, canActivate:[authGuard, administracionGuard] },
   { path:'**', redirectTo:'' }
 ];

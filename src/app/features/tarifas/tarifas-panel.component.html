@@ -1,0 +1,44 @@
+<div class="da-page-head">
+  <div><span class="da-kicker">GESTIÓN · TARIFAS</span><h1 class="da-h1">Tarifas por vehículo</h1>
+    <p class="da-lead">Configurá los límites y los valores reales usados por Spring Boot. Sin distancia ni GPS.</p></div>
+  <button class="tp-btn tp-outline" type="button" (click)="recargar()" [disabled]="cargando">Actualizar listado</button>
+</div>
+<section class="tp-note">Solo administradores. Una tarifa con envíos asociados no se puede modificar: para cambiar precios, creá una tarifa nueva. Las cotizaciones y los acuerdos económicos anteriores se conservan.</section>
+@if (error) { <div role="alert" class="tp-alert">{{error}}</div> }
+@if (mensaje) { <div role="status" class="tp-ok">{{mensaje}}</div> }
+<section class="tp-grid">
+  <div class="tp-card">
+    <div class="tp-heading"><h2>Tarifas registradas</h2><span>{{tarifas.length}} tarifa(s)</span></div>
+    @if (cargando) { <p>Cargando tarifas...</p> }
+    @else if (tarifas.length === 0) { <p>No hay tarifas disponibles o todavía no se pudieron cargar.</p> }
+    @else {
+      <div class="tp-table-wrap"><table class="tp-table"><thead><tr><th>Vehículo</th><th>Máximo</th><th>Base</th><th>Peso/kg</th><th>Volumen/cm³</th><th></th></tr></thead>
+      <tbody>@for (t of tarifas; track t.id ?? $index) { <tr>
+        <td><strong>{{t.tipoVehiculo}}</strong><small>ID {{t.id}}</small></td>
+        <td>{{t.pesoMaxKg}} kg<small>{{t.largoMaxCm}} × {{t.anchoMaxCm}} × {{t.altoMaxCm}} cm</small></td>
+        <td>{{t.precioBaseVehiculo | currency:'ARS':'symbol-narrow':'1.2-2'}}</td>
+        <td>{{t.precioPorPesoKg | number:'1.2-4'}}</td>
+        <td>{{t.precioPorVolumenCm3 | number:'1.2-6'}}</td>
+        <td><button class="tp-link" type="button" (click)="editar(t)">Editar</button></td>
+      </tr> }</tbody></table></div>
+    }
+  </div>
+  <div class="tp-card">
+    <div class="tp-heading"><h2>{{editandoId === null ? 'Nueva tarifa' : 'Editar tarifa #' + editandoId}}</h2>
+      @if (editandoId !== null) { <button class="tp-link" type="button" (click)="nuevo()">Cancelar edición</button> }
+    </div>
+    <form #formulario="ngForm" (ngSubmit)="guardar(formulario)" class="tp-form">
+      <label>Tipo de vehículo <input name="tipoVehiculo" [(ngModel)]="datos.tipoVehiculo" required maxlength="60" placeholder="Ej.: BICICLETA" /></label>
+      <div class="tp-two"><label>Peso máximo (kg)<input name="pesoMaxKg" type="number" [(ngModel)]="datos.pesoMaxKg" required min="0.001" step="any" /></label>
+      <label>Precio base del vehículo (ARS)<input name="precioBaseVehiculo" type="number" [(ngModel)]="datos.precioBaseVehiculo" required min="0.01" step="any" /></label></div>
+      <div class="tp-three"><label>Largo máx. (cm)<input name="largoMaxCm" type="number" [(ngModel)]="datos.largoMaxCm" required min="0.001" step="any" /></label>
+      <label>Ancho máx. (cm)<input name="anchoMaxCm" type="number" [(ngModel)]="datos.anchoMaxCm" required min="0.001" step="any" /></label>
+      <label>Alto máx. (cm)<input name="altoMaxCm" type="number" [(ngModel)]="datos.altoMaxCm" required min="0.001" step="any" /></label></div>
+      <div class="tp-two"><label>Precio por kg (ARS)<input name="precioPorPesoKg" type="number" [(ngModel)]="datos.precioPorPesoKg" required min="0" step="any" /></label>
+      <label>Precio por cm³ (ARS)<input name="precioPorVolumenCm3" type="number" [(ngModel)]="datos.precioPorVolumenCm3" required min="0" step="any" /></label></div>
+      <p class="tp-hint">El volumen se calcula con largo × ancho × alto. El precio final también puede incluir otros conceptos según las reglas del backend.</p>
+      <button type="submit" class="tp-btn tp-primary" [disabled]="guardando || formulario.invalid">{{guardando ? 'Guardando...' : editandoId === null ? 'Crear tarifa' : 'Guardar cambios'}}</button>
+    </form>
+  </div>
+</section>
+<p class="tp-bottom">La cotización del cliente se calcula en Spring Boot. <a routerLink="/envios/cotizar">Ir al cotizador</a></p>
