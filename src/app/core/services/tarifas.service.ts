@@ -11,4 +11,5 @@ export class TarifasService {
   listar() { return this.http.get<TarifaVehiculo[]>(this.url); }
   crear(datos: TarifaEdicion) { return this.http.post<TarifaVehiculo>(this.url, datos); }
   actualizar(id: number, datos: TarifaEdicion) { return this.http.put<TarifaVehiculo>(`${this.url}/${id}`, datos); }
+  eliminar(id: number) { return this.http.delete<void>(`${this.url}/${id}`); }
 }

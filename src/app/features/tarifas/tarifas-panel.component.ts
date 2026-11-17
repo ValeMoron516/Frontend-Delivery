@@ -26,6 +26,7 @@ export class TarifasPanelComponent implements OnInit {
   editandoId: number | null = null;
   cargando = false;
   guardando = false;
+  eliminandoId: number | null = null;
   error = '';
   mensaje = '';
   ngOnInit() { this.recargar(); }
@@ -56,6 +57,23 @@ export class TarifasPanelComponent implements OnInit {
         this.datos = nuevoFormulario();this.recargar();this.cd.markForCheck(); },
       error: (e: HttpErrorResponse) => { this.error = this.errorHttp(e);this.cd.markForCheck(); }
     });
+  }
+  eliminar(t: TarifaVehiculo) {
+    if (t.id == null || this.eliminandoId !== null || this.guardando) return;
+    // Confirmación explícita: la eliminación no puede deshacerse.
+    if (!window.confirm(`¿Eliminar la tarifa #${t.id} (${t.tipoVehiculo})? Solo se podrá eliminar si no tiene envíos asociados.`)) return;
+    this.eliminandoId = t.id;
+    this.error = ''; this.mensaje = '';
+    this.api.eliminar(t.id).pipe(finalize(() => { this.eliminandoId = null; this.cd.markForCheck(); }))
+      .subscribe({
+        next: () => {
+          if (this.editandoId === t.id) this.nuevo();
+          this.mensaje = 'Tarifa eliminada.';
+          this.recargar();
+          this.cd.markForCheck();
+        },
+        error: (e: HttpErrorResponse) => { this.error = this.errorHttp(e); this.cd.markForCheck(); }
+      });
   }
   private valida() {
     const t=this.datos;return !!t.tipoVehiculo.trim() &&

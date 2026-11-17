@@ -19,7 +19,7 @@
         <td>{{t.precioBaseVehiculo | currency:'ARS':'symbol-narrow':'1.2-2'}}</td>
         <td>{{t.precioPorPesoKg | number:'1.2-4'}}</td>
         <td>{{t.precioPorVolumenCm3 | number:'1.2-6'}}</td>
-        <td><button class="tp-link" type="button" (click)="editar(t)">Editar</button></td>
+        <td><button class="tp-link" type="button" (click)="editar(t)" [disabled]="eliminandoId !== null">Editar</button> <button class="tp-link" type="button" (click)="eliminar(t)" [disabled]="eliminandoId !== null || guardando">{{eliminandoId === t.id ? 'Eliminando...' : 'Eliminar'}}</button></td>
       </tr> }</tbody></table></div>
     }
   </div>
