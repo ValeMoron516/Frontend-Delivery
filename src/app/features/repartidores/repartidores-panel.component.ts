@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { finalize, forkJoin, of, switchMap } from 'rxjs';
+import { finalize, forkJoin, of, switchMap, interval, Subscription } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RepartidoresService } from '../../core/services/repartidores.service';
 import { EnvioRepartidor, GananciaRepartidor, OfertaRepartidor, RepartidorPerfil, SesionRepartidor } from '../../core/models/repartidor.model';
@@ -11,7 +11,7 @@ import { EnvioRepartidor, GananciaRepartidor, OfertaRepartidor, RepartidorPerfil
   templateUrl: './repartidores-panel.component.html',
   styleUrl: './repartidores-panel.component.css'
 })
-export class RepartidoresPanelComponent implements OnInit {
+export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   private readonly api = inject(RepartidoresService);
   private readonly cd = inject(ChangeDetectorRef);
   sesion: SesionRepartidor | null = null;
@@ -28,7 +28,17 @@ export class RepartidoresPanelComponent implements OnInit {
   observaciones: Record<number, string> = {};
   vehiculoId: number | null = null;
   esRepartidor = false;
+  private latido?: Subscription;
   ngOnInit(): void { this.cargar(); }
+  ngOnDestroy(): void {
+    this.latido?.unsubscribe();
+    if (this.sesion && this.esRepartidor) this.api.salir(this.sesion.usuarioId).subscribe({ error: () => {} });
+  }
+  private iniciarPresencia(id: number): void {
+    if (this.latido) return;
+    this.api.presencia(id).subscribe({ next: p => { this.perfil = p; this.actualizar(); }, error: () => {} });
+    this.latido = interval(20000).subscribe(() => this.api.presencia(id).subscribe({ error: () => {} }));
+  }
   private actualizar(): void { this.cd.markForCheck(); }
   cargar(): void {
     this.cargando = true; this.error = ''; this.mensaje = ''; this.actualizar();
@@ -44,9 +54,10 @@ export class RepartidoresPanelComponent implements OnInit {
           balance: null as number | null
         });
       }
+      this.iniciarPresencia(s.usuarioId);
       return forkJoin({
         perfil: this.api.perfil(s.usuarioId),
-        activos: this.api.misEnvios(),
+        activos: this.api.misEnvios(s.usuarioId),
         ofertas: this.api.ofertas(),
         ganancias: this.api.ganancias(s.usuarioId),
         balance: this.api.balance(s.usuarioId)
@@ -61,7 +72,20 @@ export class RepartidoresPanelComponent implements OnInit {
         this.balance = data.balance;
         this.actualizar();
       },
-      error: e => { this.error = this.errorTexto(e); this.actualizar(); }
+      error: e => {
+        // Una respuesta de presencia puede llegar antes del error de carga.
+        // Nunca mostrar datos parciales ni seguir enviando latidos si falla.
+        this.latido?.unsubscribe();
+        this.latido = undefined;
+        this.perfil = null;
+        this.vehiculoId = null;
+        this.activos = [];
+        this.ofertas = [];
+        this.ganancias = [];
+        this.balance = null;
+        this.error = this.errorTexto(e);
+        this.actualizar();
+      }
     });
   }
   private errorTexto(e: unknown): string {
@@ -72,9 +96,17 @@ export class RepartidoresPanelComponent implements OnInit {
     if (err.status === 409) return 'La operación no se pudo completar por el estado actual del envío o vehículo.';
     return 'No se pudo conectar con el backend. Verificá los servidores y volvé a intentar.';
   }
-  cambiarDisponibilidad(disponible: boolean): void {
-    if (!this.perfil || this.ocupada) return;
-    this.ejecutar(() => this.api.disponibilidad(this.perfil!.idRepartidor, disponible), p => { this.perfil = p; });
+  incidencia(envio: EnvioRepartidor): void {
+    if (this.ocupada || envio.estado !== 'EN_CAMINO') return;
+    const motivo = prompt('Describí la incidencia con el paquete retirado:')?.trim();
+    if (!motivo) return;
+    this.ejecutar(() => this.api.incidencia(envio.idEnvio, motivo), () => this.cargar());
+  }
+  desistir(envio: EnvioRepartidor): void {
+    if (this.ocupada || !['REPARTIDOR_ASIGNADO', 'EN_ORIGEN'].includes(envio.estado)) return;
+    const motivo = prompt('Motivo para cancelar antes del retiro del paquete:')?.trim();
+    if (!motivo) return;
+    this.ejecutar(() => this.api.desistir(envio.idEnvio, motivo), () => this.cargar());
   }
   cambiarVehiculo(): void {
     const id = this.vehiculoId;

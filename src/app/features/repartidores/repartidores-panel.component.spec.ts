@@ -15,8 +15,8 @@ describe('Repartidores - panel y operaciones', () => {
     sesion: ReturnType<typeof vi.fn>; perfil: ReturnType<typeof vi.fn>;
     misEnvios: ReturnType<typeof vi.fn>; ofertas: ReturnType<typeof vi.fn>;
     ganancias: ReturnType<typeof vi.fn>; balance: ReturnType<typeof vi.fn>;
-    disponibilidad: ReturnType<typeof vi.fn>; vehiculoActivo: ReturnType<typeof vi.fn>;
-    aceptar: ReturnType<typeof vi.fn>; avanzar: ReturnType<typeof vi.fn>;
+    presencia: ReturnType<typeof vi.fn>; salir: ReturnType<typeof vi.fn>; vehiculoActivo: ReturnType<typeof vi.fn>;
+    aceptar: ReturnType<typeof vi.fn>; avanzar: ReturnType<typeof vi.fn>; desistir: ReturnType<typeof vi.fn>; incidencia: ReturnType<typeof vi.fn>;
     confirmarEntrega: ReturnType<typeof vi.fn>;
   };
   beforeEach(() => {
@@ -27,9 +27,12 @@ describe('Repartidores - panel y operaciones', () => {
       ofertas: vi.fn().mockReturnValue(of([])),
       ganancias: vi.fn().mockReturnValue(of({ data: [] })),
       balance: vi.fn().mockReturnValue(of(2500)),
-      disponibilidad: vi.fn().mockReturnValue(of({ ...perfil, disponible: 0 })),
+      presencia: vi.fn().mockReturnValue(of({ ...perfil })),
+      salir: vi.fn().mockReturnValue(of(void 0)),
       vehiculoActivo: vi.fn().mockReturnValue(of({ ...perfil, vehiculoActId: 4 })),
       aceptar: vi.fn().mockReturnValue(of(envio)),
+      desistir: vi.fn().mockReturnValue(of(envio)),
+      incidencia: vi.fn().mockReturnValue(of(envio)),
       avanzar: vi.fn().mockReturnValue(of({ ...envio, estado: 'EN_ORIGEN' })),
       confirmarEntrega: vi.fn().mockReturnValue(of({ ...envio, estado: 'ENTREGADO' }))
     };
@@ -55,11 +58,9 @@ describe('Repartidores - panel y operaciones', () => {
     expect(api.ganancias).not.toHaveBeenCalled();
   });
 
-  it('permite pausar disponibilidad con los IDs del perfil cargado', () => {
+  it('activa la presencia de forma automática al abrir el panel', () => {
     pagina.cargar();
-    pagina.cambiarDisponibilidad(false);
-    expect(api.disponibilidad).toHaveBeenCalledWith(7, false);
-    expect(pagina.perfil?.disponible).toBe(0);
+    expect(api.presencia).toHaveBeenCalledWith(7);
   });
 
   it('no cambia vehículo si el ID introducido no es válido', () => {

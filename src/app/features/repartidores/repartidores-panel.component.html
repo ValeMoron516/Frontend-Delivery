@@ -2,7 +2,7 @@
   <header class="rp-heading">
     <p class="rp-overline">DELIVERYAPP · REPARTIDORES</p>
     <h1>Mi actividad de repartidor</h1>
-    <p>Administrá tu disponibilidad, tus asignaciones y tus ganancias. Seguimiento por etapas, sin GPS.</p>
+    <p>Consultá tus ofertas, entregas y ganancias. La disponibilidad se determina automáticamente. Seguimiento por etapas, sin GPS.</p>
     <button type="button" class="rp-ghost" (click)="cargar()" [disabled]="cargando || ocupada">Actualizar datos</button>
   </header>
   <p class="rp-warning" *ngIf="cargando">Consultando tu perfil y tus operaciones…</p>
@@ -16,11 +16,7 @@
         <p><strong>Estado:</strong> {{p.ocupado ? 'Ocupado con un envío' : (p.puedeRecibirEnvios ? 'Disponible para asignaciones' : 'No recibe asignaciones') }}</p>
         <p><strong>Calificación:</strong> {{p.calificacionPromedio ?? 0}} / 5</p>
         <p><strong>Vehículo activo:</strong> {{p.vehiculoActId ? ('#' + p.vehiculoActId) : 'Sin vehículo'}}</p>
-        <div class="rp-actions">
-          <button type="button" [disabled]="ocupada || p.disponible === 1" (click)="cambiarDisponibilidad(true)">Activar disponibilidad</button>
-          <button type="button" class="rp-ghost" [disabled]="ocupada || p.disponible === 0" (click)="cambiarDisponibilidad(false)">Pausar</button>
-        </div>
-        <p class="rp-note">La disponibilidad y la ocupación son distintas. El servidor determina si podés recibir otra asignación.</p>
+        <p class="rp-note">La disponibilidad depende de mantener abierto este panel, tener vehículo y no estar ocupado. Al salir, la sesión de repartidor queda inactiva.</p>
         <label for="vehiculo-activo">ID de vehículo registrado</label>
         <div class="rp-actions">
           <input id="vehiculo-activo" type="number" min="1" [(ngModel)]="vehiculoId" placeholder="ID del vehículo" />
@@ -48,6 +44,10 @@
           <button *ngIf="envio.estado === 'REPARTIDOR_ASIGNADO'" type="button" [disabled]="ocupada" (click)="avanzar(envio,'EN_ORIGEN')">Registrar llegada al origen</button>
           <button *ngIf="envio.estado === 'EN_ORIGEN'" type="button" [disabled]="ocupada" (click)="avanzar(envio,'EN_CAMINO')">Registrar salida hacia destino</button>
         </div>
+        <button type="button" class="rp-ghost" *ngIf="envio.estado === 'REPARTIDOR_ASIGNADO' || envio.estado === 'EN_ORIGEN'" [disabled]="ocupada" (click)="desistir(envio)">Cancelar antes del retiro (con motivo)</button>
+        <p class="rp-note" *ngIf="envio.estado === 'EN_CAMINO'">Si ya retiraste el paquete, no podés cancelarlo: reportá una incidencia.</p>
+        <button type="button" class="rp-ghost" *ngIf="envio.estado === 'EN_CAMINO'" (click)="incidencia(envio)" [disabled]="ocupada">Reportar incidencia</button>
+        <p class="rp-note" *ngIf="envio.estado === 'INCIDENCIA'">Incidencia pendiente de resolución administrativa; seguís ocupado.</p>
         <div *ngIf="envio.estado === 'EN_CAMINO'" class="rp-delivery">
           <label [for]="'receptor-' + envio.idEnvio">Persona que recibe</label>
           <input [id]="'receptor-' + envio.idEnvio" [(ngModel)]="nombreReceptor[envio.idEnvio]" placeholder="Nombre del receptor" />

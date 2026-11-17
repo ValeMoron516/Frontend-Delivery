@@ -31,16 +31,15 @@ describe('Repartidores - servicio HTTP (sin red real)', () => {
     r.flush({ idRepartidor: 7, disponible: 1, vehiculoActId: 3 });
   });
 
-  it('activa disponibilidad con 1 y la pausa con 0', () => {
-    api.disponibilidad(7, true).subscribe();
-    const activar = http.expectOne(`${base}/repartidores/7/disponibilidad`);
-    expect(activar.request.method).toBe('PATCH');
-    expect(activar.request.body).toEqual({ disponible: 1 });
-    activar.flush({ idRepartidor: 7, disponible: 1 });
-    api.disponibilidad(7, false).subscribe();
-    const pausar = http.expectOne(`${base}/repartidores/7/disponibilidad`);
-    expect(pausar.request.body).toEqual({ disponible: 0 });
-    pausar.flush({ idRepartidor: 7, disponible: 0 });
+  it('registra presencia al abrir el modo repartidor y la elimina al salir', () => {
+    api.presencia(7).subscribe();
+    const latido = http.expectOne(`${base}/repartidores/7/presencia`);
+    expect(latido.request.method).toBe('POST');
+    latido.flush({ idRepartidor: 7, disponible: 1 });
+    api.salir(7).subscribe();
+    const salir = http.expectOne(`${base}/repartidores/7/salir`);
+    expect(salir.request.method).toBe('POST');
+    salir.flush(null);
   });
 
   it('cambia solamente el vehículo activo mediante PATCH', () => {
@@ -53,9 +52,9 @@ describe('Repartidores - servicio HTTP (sin red real)', () => {
 
   it('consulta ofertas, mis envíos e historial sin crear solicitudes', () => {
     api.ofertas().subscribe();
-    api.misEnvios().subscribe();
+    api.misEnvios(7).subscribe();
     api.historial(7).subscribe();
-    for (const url of [`${base}/envios/disponibles`, `${base}/envios/mios`, `${base}/repartidores/7/historial-pedidos`]) {
+    for (const url of [`${base}/envios/disponibles`, `${base}/repartidores/7/envios-activos`, `${base}/repartidores/7/historial-pedidos`]) {
       const r = http.expectOne(url);
       expect(r.request.method).toBe('GET');
       r.flush([]);
