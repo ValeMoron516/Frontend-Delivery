@@ -1,45 +1,57 @@
-﻿<div class="da-shell">
-  <aside class="da-sidebar" aria-label="Menú principal">
-    <a class="da-brand" routerLink="/" aria-label="DeliveryApp, ir al inicio">
-      <img src="/branding/delivery-mark.svg" alt="" width="42" height="42" />
-      <span>
-        <strong>Delivery<span>App</span></strong>
-        <small>Panel logístico</small>
-      </span>
-    </a>
-
-    <div class="da-nav-label">NAVEGACIÓN</div>
-    <nav class="da-nav">
-      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">
-        <span class="da-nav-icon"><app-ui-icon name="home" /></span>
-        Inicio
-      </a>
-    </nav>
-
-    <div class="da-nav-label">ACCESO</div>
-    <nav class="da-nav">
-      <a routerLink="/login" routerLinkActive="active">
-        <span class="da-nav-icon"><app-ui-icon name="login" /></span>
-        Iniciar sesión
-      </a>
-    </nav>
-
-    <div class="da-side-bottom">
-      <span class="da-indicator"></span>
-      DeliveryApp
-    </div>
-  </aside>
-
-  <div class="da-workspace">
-    <header class="da-topbar">
-      <div>
-        <span class="da-eyebrow">DELIVERYAPP</span>
-        <span class="da-top-title">Panel de gestión</span>
+@if (esRutaPublica()) {
+  <div class="da-public-shell">
+    <header class="da-public-header">
+      <a class="da-public-brand" routerLink="/" aria-label="DeliveryApp, inicio"><img src="/branding/logo-delivery.png" alt="DeliveryApp" /></a>
+      <nav aria-label="Navegación pública" class="da-public-links">
+        <a routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="selected">Inicio</a>
+        <a routerLink="/como-funciona" routerLinkActive="selected">Cómo funciona</a><a routerLink="/diseno/cliente">Ver diseño de paneles</a>
+      </nav>
+      <div class="da-public-actions">
+        @if (auth.estaAutenticado()) {
+          <a routerLink="/diseno/cliente" class="da-btn">Ir a mi panel</a>
+          <button type="button" class="da-btn secondary da-logout-public" (click)="cerrarSesion()">Cerrar sesión</button>
+        } @else {
+          <a routerLink="/login" class="da-btn secondary">Iniciar sesión</a>
+          <a routerLink="/registro" class="da-btn">Crear cuenta</a>
+        }
       </div>
     </header>
-
-    <main class="da-content">
-      <router-outlet />
-    </main>
+    <main class="da-public-content"><router-outlet /></main>
+    <footer class="da-public-footer"><span>© DeliveryApp</span><span>Envíos y seguimiento por etapas · Sin GPS ni cálculo por distancia</span></footer>
   </div>
-</div>
+} @else {
+  <div class="da-shell">
+    <aside class="da-sidebar" aria-label="Navegación de DeliveryApp">
+      <a class="da-brand" routerLink="/" aria-label="DeliveryApp, ir a la portada"><img src="/branding/logo-delivery.png" alt="DeliveryApp" /></a>
+      <div class="da-account"><span class="da-account-avatar"><app-ui-icon name="user" /></span><span class="da-account-text"><strong>Mi cuenta</strong><small>{{ auth.usuarioActual() }}</small></span></div>
+      <nav class="da-nav" aria-label="Módulos">
+        <span class="da-nav-label">VISTAS COMPARTIDAS</span>
+        <a routerLink="/diseno/cliente" routerLinkActive="active"><app-ui-icon name="user" /> Panel cliente</a>
+        <a routerLink="/diseno/repartidor" routerLinkActive="active"><app-ui-icon name="truck" /> Panel repartidor</a>
+        <a routerLink="/diseno/admin" routerLinkActive="active"><app-ui-icon name="package" /> Panel admin</a>
+        <span class="da-nav-label">GENERAL</span>
+        <a routerLink="/diseno/cliente" routerLinkActive="active"><app-ui-icon name="home" /> Mi panel</a>
+        @if (esAdministradorVista()) {
+          <span class="da-nav-label">GESTIÓN</span>
+          <a routerLink="/diseno/modulo/envios" routerLinkActive="active"><app-ui-icon name="package" /> Envíos</a>
+          <a routerLink="/diseno/modulo/repartidores" routerLinkActive="active"><app-ui-icon name="truck" /> Repartidores</a>
+          <a routerLink="/diseno/modulo/tarifas" routerLinkActive="active"><app-ui-icon name="tag" /> Tarifas</a>
+        } @else if (esRepartidorVista()) {
+          <span class="da-nav-label">MI TRABAJO</span>
+          <a routerLink="/diseno/modulo/repartidores" routerLinkActive="active"><app-ui-icon name="truck" /> Mis entregas y asignaciones</a>
+        } @else {
+          <span class="da-nav-label">MIS ENVÍOS</span>
+          <a routerLink="/diseno/modulo/cotizar" routerLinkActive="active"><app-ui-icon name="calculator" /> Cotizar envío</a>
+          <a routerLink="/diseno/modulo/solicitar" routerLinkActive="active"><app-ui-icon name="package" /> Solicitar envío</a>
+          <a routerLink="/diseno/modulo/mis-envios" routerLinkActive="active"><app-ui-icon name="list" /> Mis envíos</a>
+          <a routerLink="/diseno/modulo/seguimiento" routerLinkActive="active"><app-ui-icon name="clock" /> Seguimiento</a>
+        }
+      </nav>
+      <div class="da-side-bottom"><a class="da-website-link" routerLink="/">Ver página de inicio</a><button type="button" (click)="cerrarSesion()"><app-ui-icon name="logout" /> Cerrar sesión</button></div>
+    </aside>
+    <div class="da-workspace">
+      <header class="da-topbar"><div class="da-top-label"><span class="da-eyebrow">DELIVERYAPP</span><strong>{{ esAdministradorVista() ? 'Administración' : esRepartidorVista() ? 'Panel del repartidor' : 'Panel de cliente' }}</strong></div><div class="da-top-actions"><span class="da-status-dot"></span><span>Vista de diseño · sin operaciones</span></div></header>
+      <main class="da-content"><router-outlet /></main>
+    </div>
+  </div>
+}
