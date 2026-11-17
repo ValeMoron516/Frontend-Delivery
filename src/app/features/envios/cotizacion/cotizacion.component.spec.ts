@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { NgForm } from '@angular/forms';
+import { provideRouter } from '@angular/router';
 import { CotizacionEnvioComponent } from './cotizacion.component';
 
 /** Pruebas sin red ni escritura sobre Aiven: todas las respuestas HTTP son simuladas. */
@@ -15,7 +16,7 @@ describe('Etapa 2 - Cotización automática', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
     });
     http = TestBed.inject(HttpTestingController);
     localStorage.clear();
@@ -42,6 +43,24 @@ describe('Etapa 2 - Cotización automática', () => {
     pagina.paquete.direccionDestinoId = 12;
     pagina.paquete.descripcionPaquete = 'Caja de prueba';
   }
+
+  it('al elegir recibir, mantiene el mismo cliente y limpia las direcciones anteriores', () => {
+    paqueteValido();
+    pagina.seleccionarTipo('recibir');
+    expect(pagina.tipoSolicitud).toBe('recibir');
+    expect(pagina.paquete.clienteId).toBe(9);
+    expect(pagina.paquete.direccionOrigenId).toBe(0);
+    expect(pagina.paquete.direccionDestinoId).toBe(0);
+  });
+
+  it('al cambiar entre enviar y recibir, invalida una cotización previa', () => {
+    pagina.cotizacion = {
+      opciones: [], tarifaRecomendadaId: null, precioRecomendado: null,
+      hayRepartidorDisponible: false, mensaje: 'Anterior'
+    };
+    pagina.seleccionarTipo('recibir');
+    expect(pagina.cotizacion).toBeNull();
+  });
 
   it('no consulta la API sin sesión', () => {
     pagina.cargarDirecciones();

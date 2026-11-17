@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SolicitudBorradorService } from '../../../core/services/solicitud-borrador.service';
 import { finalize, switchMap, timeout } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -35,6 +35,8 @@ interface Direccion {
 export class CotizacionEnvioComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
+  tipoSolicitud: 'enviar' | 'recibir' = 'enviar';
   private readonly borrador = inject(SolicitudBorradorService);
   private readonly http = inject(HttpClient);
   private readonly envios = inject(EnvioService);
@@ -64,7 +66,19 @@ export class CotizacionEnvioComponent implements OnInit {
     descripcionPaquete: ''
   };
 
-  ngOnInit(): void { this.cargarDirecciones(); }
+  ngOnInit(): void {
+    this.tipoSolicitud = this.ruta.snapshot.queryParamMap.get('tipo') === 'recibir' ? 'recibir' : 'enviar';
+    this.cargarDirecciones();
+  }
+
+  seleccionarTipo(tipo: 'enviar' | 'recibir'): void {
+    if (this.tipoSolicitud === tipo) return;
+    this.tipoSolicitud = tipo;
+    this.paquete.direccionOrigenId = 0;
+    this.paquete.direccionDestinoId = 0;
+    this.invalidarCotizacion();
+    this.cdr.markForCheck();
+  }
 
   cargarDirecciones(): void {
     if (this.cargandoDirecciones) return;
