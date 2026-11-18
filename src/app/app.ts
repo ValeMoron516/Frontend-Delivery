@@ -15,11 +15,15 @@ export class App {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly path = signal(this.router.url.split('?')[0]);
-  readonly esRutaPublica = computed(() => ['/', '/como-funciona', '/login', '/registro'].includes(this.path()));
+  readonly esRutaPublica = computed(() => ['/', '/como-funciona', '/login', '/registro'].includes(this.path()) || this.path().startsWith('/paquete/compartido/'));
 
   constructor() {
     this.router.events.pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
       .subscribe(evento => this.path.set(evento.urlAfterRedirects.split('?')[0]));
+  }
+
+  cambiarModo(modo: 'CLIENTE' | 'REPARTIDOR' | 'ADMIN'): void {
+    if (this.auth.seleccionarModo(modo)) void this.router.navigate(['/panel']);
   }
 
   cerrarSesion(): void {

@@ -14,8 +14,10 @@ export interface LoginRequest {
 
 export interface LoginResponse {
   token: string;
-  rol?: string;
-  email?: string;
+  roles: string[];
+  usuarioId: number;
+  nombre: string;
+  email: string;
 }
 
 /** Datos que acepta POST /api/v1/auth/registro. */

@@ -39,7 +39,7 @@ export class LoginComponent {
     this.authService.login(this.credenciales).subscribe({
       next: () => {
         this.cargando.set(false);
-        this.router.navigate(['/envios/cotizar']);
+        this.router.navigate(['/panel']);
       },
       error: (err) => {
         console.error('Error en login JWT:', err);

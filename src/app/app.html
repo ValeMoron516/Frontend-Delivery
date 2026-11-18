@@ -27,16 +27,26 @@
       <nav class="da-nav" aria-label="Módulos">
         <span class="da-nav-label">GENERAL</span>
         <a routerLink="/panel" routerLinkActive="active"><app-ui-icon name="home" /> Mi panel</a>
-        @if (auth.esAdministrador()) {
+        @if (auth.rolesActuales().includes('CLIENTE') && auth.rolesActuales().length > 1) {
+          <span class="da-nav-label">CAMBIAR ESPACIO</span>
+          <button type="button" (click)="cambiarModo('CLIENTE')">Modo cliente</button>
+          @if (auth.esRepartidor()) { <button type="button" (click)="cambiarModo('REPARTIDOR')">Modo repartidor</button> }
+          @if (auth.esAdministrador()) { <button type="button" (click)="cambiarModo('ADMIN')">Administración</button> }
+        }
+        @if (auth.modoActivo() === 'ADMIN' && auth.esAdministrador()) {
           <span class="da-nav-label">GESTIÓN</span>
           <a routerLink="/envios" routerLinkActive="active"><app-ui-icon name="package" /> Envíos</a>
           <a routerLink="/repartidores" routerLinkActive="active"><app-ui-icon name="truck" /> Repartidores</a>
+          <a routerLink="/repartidores/aprobaciones" routerLinkActive="active"><app-ui-icon name="check" /> Aprobar repartidores</a>
           <a routerLink="/tarifas" routerLinkActive="active"><app-ui-icon name="tag" /> Tarifas</a>
-        } @else if (auth.esRepartidor()) {
+        } @else if (auth.modoActivo() === 'REPARTIDOR' && auth.esRepartidor()) {
           <span class="da-nav-label">MI TRABAJO</span>
           <a routerLink="/repartidores" routerLinkActive="active"><app-ui-icon name="truck" /> Mis entregas y asignaciones</a>
         } @else {
           <span class="da-nav-label">MIS ENVÍOS</span>
+          <a routerLink="/repartidores/solicitar-alta" routerLinkActive="active"><app-ui-icon name="truck" /> Ser repartidor</a>
+          <a routerLink="/envios/nuevo" routerLinkActive="active"><app-ui-icon name="package" /> Enviar o recibir</a>
+          <a routerLink="/envios/pendientes" routerLinkActive="active"><app-ui-icon name="clock" /> Solicitudes pendientes</a>
           <a routerLink="/envios/cotizar" routerLinkActive="active"><app-ui-icon name="calculator" /> Cotizar envío</a>
           <a routerLink="/envios/solicitar" routerLinkActive="active"><app-ui-icon name="package" /> Solicitar envío</a>
           <a routerLink="/envios/mis-envios" routerLinkActive="active"><app-ui-icon name="list" /> Mis envíos</a>
@@ -46,7 +56,7 @@
       <div class="da-side-bottom"><a class="da-website-link" routerLink="/">Ver página de inicio</a><button type="button" (click)="cerrarSesion()"><app-ui-icon name="logout" /> Cerrar sesión</button></div>
     </aside>
     <div class="da-workspace">
-      <header class="da-topbar"><div class="da-top-label"><span class="da-eyebrow">DELIVERYAPP</span><strong>{{ auth.esAdministrador() ? 'Administración' : auth.esRepartidor() ? 'Panel del repartidor' : 'Panel de cliente' }}</strong></div><div class="da-top-actions"><span class="da-status-dot"></span><span>Sesión activa</span></div></header>
+      <header class="da-topbar"><div class="da-top-label"><span class="da-eyebrow">DELIVERYAPP</span><strong>{{ auth.modoActivo() === 'ADMIN' ? 'Administración' : auth.modoActivo() === 'REPARTIDOR' ? 'Panel del repartidor' : 'Panel de cliente' }}</strong></div><div class="da-top-actions"><span class="da-status-dot"></span><span>Sesión activa</span></div></header>
       <main class="da-content"><router-outlet /></main>
     </div>
   </div>

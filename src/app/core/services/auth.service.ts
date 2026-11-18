@@ -28,6 +28,8 @@ export class AuthService {
   private readonly USER_KEY = 'usuario_email';
   private readonly ROLES_KEY = 'usuario_roles';
   readonly rolesActuales = signal<string[]>(this.leerRoles());
+  // El modo controla la pantalla, no los permisos: Spring Boot sigue autorizando cada acción.
+  readonly modoActivo = signal<'CLIENTE' | 'REPARTIDOR' | 'ADMIN'>(this.modoInicial(this.leerRoles()));
   readonly esAdministrador = computed(() => this.rolesActuales().some(rol => rol === 'ADMIN' || rol === 'ADMINISTRADOR'));
   readonly esRepartidor = computed(() => this.rolesActuales().includes('REPARTIDOR')); 
 
@@ -42,7 +44,7 @@ export class AuthService {
   login(credenciales: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(this.authUrl, credenciales).pipe(
       tap((respuesta) => {
-        this.guardarSesion(respuesta.token, credenciales.email, respuesta.rol ? [respuesta.rol] : ['CLIENTE']);
+        this.guardarSesion(respuesta.token, respuesta.email, respuesta.roles);
       })
     );
   }
@@ -59,7 +61,9 @@ export class AuthService {
     const respuestaMock: LoginResponse = {
       token: tokenSimulado,
       email,
-      rol: 'ADMIN'
+      roles: ['ADMIN'],
+      usuarioId: 0,
+      nombre: 'Demostración'
     };
 
     this.guardarSesion(respuestaMock.token, email, ['ADMIN']);
@@ -74,6 +78,7 @@ export class AuthService {
     localStorage.removeItem(this.USER_KEY);
     localStorage.removeItem(this.ROLES_KEY);
     this.rolesActuales.set([]);
+    this.modoActivo.set('CLIENTE');
     this.estaAutenticado.set(false);
     this.usuarioActual.set(null);
   }
@@ -85,12 +90,33 @@ export class AuthService {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
-  private guardarSesion(token: string, email: string, roles: string[] = ['CLIENTE']): void {
+  seleccionarModo(modo: 'CLIENTE' | 'REPARTIDOR' | 'ADMIN'): boolean {
+    const rol = modo === 'ADMIN' ? 'ADMIN' : modo;
+    if (!this.rolesActuales().includes(rol)) return false;
+    this.modoActivo.set(modo);
+    return true;
+  }
+
+  private modoInicial(roles: string[]): 'CLIENTE' | 'REPARTIDOR' | 'ADMIN' {
+    if (roles.includes('CLIENTE')) return 'CLIENTE';
+    if (roles.includes('ADMIN')) return 'ADMIN';
+    return roles.includes('REPARTIDOR') ? 'REPARTIDOR' : 'CLIENTE';
+  }
+
+  private guardarSesion(token: string, email: string, roles: string[]): void {
+    if (!token || !Array.isArray(roles) || roles.length === 0) {
+      throw new Error('Respuesta de autenticación sin token o sin roles');
+    }
+    const rolesNormalizados = roles
+      .filter((rol): rol is string => typeof rol === 'string')
+      .map(rol => rol.trim().toUpperCase().replace(/^ROLE_/, ''))
+      .map(rol => rol === 'ADMINISTRADOR' ? 'ADMIN' : rol);
+    if (!rolesNormalizados.length) throw new Error('Roles de autenticación inválidos');
     localStorage.setItem(this.TOKEN_KEY, token);
     localStorage.setItem(this.USER_KEY, email);
-    const rolesNormalizados = roles.map(rol => rol.toUpperCase().replace(/^ROLE_/, ''));
     localStorage.setItem(this.ROLES_KEY, JSON.stringify(rolesNormalizados));
     this.rolesActuales.set(rolesNormalizados);
+    this.modoActivo.set(this.modoInicial(rolesNormalizados));
     this.estaAutenticado.set(true);
     this.usuarioActual.set(email);
   }
@@ -98,7 +124,7 @@ export class AuthService {
   private leerRoles(): string[] {
     try {
       const valor = JSON.parse(localStorage.getItem(this.ROLES_KEY) ?? '[]');
-      return Array.isArray(valor) ? valor.filter((rol): rol is string => typeof rol === 'string') : [];
+      return Array.isArray(valor) ? valor.filter((rol): rol is string => typeof rol === 'string').map(rol => rol.toUpperCase().replace(/^ROLE_/, '').replace('ADMINISTRADOR','ADMIN')) : [];
     } catch { return []; }
   }
 
