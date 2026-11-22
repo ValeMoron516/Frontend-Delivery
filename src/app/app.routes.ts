@@ -8,14 +8,15 @@ import { RepartidoresPanelComponent } from './features/repartidores/repartidores
 import { authGuard } from './core/guards/auth.guard';
 import { gestionRepartidoresGuard, administracionGuard } from './core/guards/role.guard';
 import { LoginComponent } from './features/auth/login/login.component';
-import { InicioComponent } from './shared/inicio.component';
+import { InicioComponent } from './shared/inicio-redisenado.component';
 import { RegistroClienteComponent } from './features/auth/registro/registro.component';
 import { NuevoEnvioComponent } from './features/envios/nuevo/nuevo-envio.component';
 import { CotizacionEnvioComponent } from './features/envios/cotizacion/cotizacion.component';
 import { SolicitudEnvioComponent } from './features/envios/solicitud/solicitud.component';
 import { MisEnviosComponent } from './features/envios/mis-envios/mis-envios.component';
 import { SeguimientoEnvioComponent } from './features/envios/seguimiento/seguimiento.component';
-import { DeliveryComoFuncionaPage, DeliveryPanelPage, DeliverySectionPage } from './features/delivery-design.pages';
+import { DeliveryComoFuncionaPage, DeliverySectionPage } from './features/delivery-design.pages';
+import { DeliveryPanelPage } from './features/delivery-panel-redisenado.component';
 
 export const routes: Routes = [
   { path:'', component:InicioComponent },

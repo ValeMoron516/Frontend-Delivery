@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="460" viewBox="0 0 620 460" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">Ruta de entrega</title><desc id="desc">Un paquete viaja entre el punto de retiro y el punto de entrega con una camioneta estilizada</desc>
+<defs>
+<linearGradient id="card" x1="100" y1="80" x2="540" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9E9FF"/></linearGradient>
+<linearGradient id="box" x1="236" y1="92" x2="394" y2="277" gradientUnits="userSpaceOnUse"><stop stop-color="#D9F5FF"/><stop offset="1" stop-color="#7DBBFF"/></linearGradient>
+<linearGradient id="truck" x1="335" y1="260" x2="540" y2="336" gradientUnits="userSpaceOnUse"><stop stop-color="#39E0D1"/><stop offset="1" stop-color="#18ACD0"/></linearGradient>
+<filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#001638" flood-opacity=".22"/></filter>
+</defs>
+<circle cx="320" cy="220" r="168" stroke="#A0CFFF" stroke-opacity=".18" stroke-width="2"/>
+<circle cx="320" cy="220" r="128" stroke="#A0CFFF" stroke-opacity=".15" stroke-width="2"/>
+<path d="M92 343C116 263 162 283 213 319S347 379 409 294 472 184 555 195" stroke="#8DEBE9" stroke-width="8" stroke-linecap="round" stroke-dasharray="3 18" opacity=".9"/>
+<g filter="url(#shadow)"><rect x="152" y="52" width="300" height="232" rx="44" fill="url(#card)" transform="rotate(-7 152 52)"/></g>
+<g transform="translate(218 82) rotate(-7 100 100)" stroke="#185AB2" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M15 57 95 14l81 43-81 46-80-46Z" fill="url(#box)"/><path d="M15 57v91l80 44 81-44V57" fill="#BCE7FF"/><path d="M95 103v89"/><path d="m53 36 83 46"/><path d="M136 82v34" stroke="#2A82DB"/>
+</g>
+<g filter="url(#shadow)"><rect x="316" y="282" width="158" height="65" rx="18" fill="url(#truck)"/><path d="M467 295h48l36 30v23h-83" fill="#B6F8F0"/><path d="M483 306h28l18 18h-46Z" fill="#1659AD"/><rect x="319" y="306" width="96" height="9" rx="4.5" fill="#D5FFFC" opacity=".65"/><circle cx="351" cy="352" r="20" fill="#133568" stroke="#C8F5FF" stroke-width="8"/><circle cx="514" cy="352" r="20" fill="#133568" stroke="#C8F5FF" stroke-width="8"/></g>
+<g filter="url(#shadow)"><circle cx="102" cy="344" r="40" fill="#FFFFFF"/><path d="M102 321c-14 0-25 11-25 25 0 18 25 39 25 39s25-21 25-39c0-14-11-25-25-25Z" fill="#2563EB"/><circle cx="102" cy="345" r="10" fill="white"/></g>
+<g filter="url(#shadow)"><circle cx="555" cy="195" r="39" fill="#FFFFFF"/><path d="m538 195 12 12 22-25" stroke="#10BBAA" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="52" y="57" width="126" height="40" rx="20" fill="white" opacity=".97"/><circle cx="75" cy="77" r="6" fill="#11C9B5"/><text x="90" y="82" fill="#113361" font-family="Arial,sans-serif" font-size="14" font-weight="700">Retiro</text>
+<rect x="455" y="69" width="138" height="40" rx="20" fill="white" opacity=".97"/><circle cx="479" cy="89" r="6" fill="#2F6CE3"/><text x="494" y="94" fill="#113361" font-family="Arial,sans-serif" font-size="14" font-weight="700">Entrega</text>
+</svg>
