@@ -44,13 +44,13 @@
           <a routerLink="/repartidores" routerLinkActive="active"><app-ui-icon name="truck" /> Mis entregas y asignaciones</a>
         } @else {
           <span class="da-nav-label">MIS ENVÍOS</span>
-          <a routerLink="/repartidores/solicitar-alta" routerLinkActive="active"><app-ui-icon name="truck" /> Ser repartidor</a>
-          <a routerLink="/envios/nuevo" routerLinkActive="active"><app-ui-icon name="package" /> Enviar o recibir</a>
+          <a routerLink="/envios/nuevo" routerLinkActive="active"><app-ui-icon name="package" /> Nuevo envío</a>
+          <a routerLink="/envios/mis-envios" routerLinkActive="active"><app-ui-icon name="list" /> Mis envíos y seguimiento</a>
           <a routerLink="/envios/pendientes" routerLinkActive="active"><app-ui-icon name="clock" /> Solicitudes pendientes</a>
-          <a routerLink="/envios/cotizar" routerLinkActive="active"><app-ui-icon name="calculator" /> Cotizar envío</a>
-          <a routerLink="/envios/solicitar" routerLinkActive="active"><app-ui-icon name="package" /> Solicitar envío</a>
-          <a routerLink="/envios/mis-envios" routerLinkActive="active"><app-ui-icon name="list" /> Mis envíos</a>
-          <a routerLink="/envios/seguimiento" routerLinkActive="active"><app-ui-icon name="clock" /> Seguimiento</a>
+          <span class="da-nav-label">MI CUENTA</span>
+          @if (!auth.esRepartidor()) {
+            <a routerLink="/repartidores/solicitar-alta" routerLinkActive="active"><app-ui-icon name="truck" /> Solicitar ser repartidor</a>
+          }
         }
       </nav>
       <div class="da-side-bottom"><a class="da-website-link" routerLink="/">Ver página de inicio</a><button type="button" (click)="cerrarSesion()"><app-ui-icon name="logout" /> Cerrar sesión</button></div>

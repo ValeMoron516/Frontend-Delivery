@@ -42,12 +42,15 @@ import { UiIconComponent } from '../shared/ui-icon.component';
       <div class="dv-role-heading"><span class="dv-kicker">TUS HERRAMIENTAS</span><h2>¿Qué querés hacer hoy?</h2>
         <p>Elegí una acción. Los datos y precios se obtienen de tu cuenta y del servidor.</p></div>
       <section class="dv-actions-grid" aria-label="Acciones del cliente">
-        <a routerLink="/envios/nuevo" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="package" /></span><strong>Preparar envío</strong><span>Elegí origen, destino y paquete.</span><small>EMPEZAR →</small></a>
-        <a routerLink="/envios/cotizar" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="calculator" /></span><strong>Cotizar</strong><span>Precio según peso, volumen y vehículo.</span><small>CALCULAR PRECIO →</small></a>
-        <a routerLink="/envios/mis-envios" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="list" /></span><strong>Mis envíos</strong><span>Historial y seguimiento por etapas.</span><small>VER HISTORIAL →</small></a>
-        <a routerLink="/envios/pendientes" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="clock" /></span><strong>Pendientes</strong><span>Completá y retomá solicitudes.</span><small>VER PENDIENTES →</small></a>
+        <a routerLink="/envios/nuevo" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="package" /></span><strong>Nuevo envío</strong><span>Elegí enviar o recibir, completá las direcciones, cotizá y confirmá.</span><small>EMPEZAR →</small></a>
+        <a routerLink="/envios/mis-envios" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="list" /></span><strong>Mis envíos</strong><span>Consultá el historial y seguí las etapas de cada paquete.</span><small>VER MIS ENVÍOS →</small></a>
+        <a routerLink="/envios/pendientes" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="clock" /></span><strong>Solicitudes pendientes</strong><span>Retomá solicitudes de recepción sin completar.</span><small>VER PENDIENTES →</small></a>
       </section>
-      <div class="dv-role-tip"><app-ui-icon name="truck"/><span>¿Querés realizar entregas? <a routerLink="/repartidores/solicitar-alta">Solicitá ser repartidor</a> desde tu cuenta.</span></div>
+      @if (!auth.esRepartidor()) {
+        <div class="dv-role-tip"><app-ui-icon name="truck"/><span>¿Querés realizar entregas? <a routerLink="/repartidores/solicitar-alta">Solicitar ser repartidor</a>. Necesitás aprobación antes de trabajar.</span></div>
+      } @else {
+        <div class="dv-role-tip"><app-ui-icon name="truck"/><span>Ya tenés el rol de repartidor. Usá «Modo repartidor» para acceder a tus tareas.</span></div>
+      }
     }
   `
 })
