@@ -1,3 +1,4 @@
+import { timeout } from 'rxjs';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -11,7 +12,7 @@ export class RepartidoresService {
   sesion() { return this.http.get<SesionRepartidor>(`${this.base}/auth/me`); }
   perfil(id: number) { return this.http.get<RepartidorPerfil>(`${this.base}/repartidores/${id}`); }
   solicitarAlta() { return this.http.post<SolicitudRepartidor>(`${this.base}/solicitudes-repartidor`, {}); }
-  miSolicitud() { return this.http.get<SolicitudRepartidor>(`${this.base}/solicitudes-repartidor/mia`); }
+  miSolicitud() { return this.http.get<SolicitudRepartidor>(`${this.base}/solicitudes-repartidor/mia`).pipe(timeout(10000)); }
   solicitudes() { return this.http.get<SolicitudRepartidor[]>(`${this.base}/solicitudes-repartidor`); }
   aprobarSolicitud(usuarioId: number) { return this.http.post<SolicitudRepartidor>(`${this.base}/solicitudes-repartidor/${usuarioId}/aprobar`, {}); }
   rechazarSolicitud(usuarioId: number, motivo: string) { return this.http.post<SolicitudRepartidor>(`${this.base}/solicitudes-repartidor/${usuarioId}/rechazar`, { motivo }); }

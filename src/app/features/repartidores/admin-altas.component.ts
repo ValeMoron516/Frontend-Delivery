@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -60,7 +61,7 @@ import { RepartidoresService } from '../../core/services/repartidores.service';
  </section>`
 })
 export class AdminAltasComponent implements OnInit {
- private api=inject(RepartidoresService);
+ private cdr=inject(ChangeDetectorRef); private api=inject(RepartidoresService);
  private http=inject(HttpClient);
  private base=environment.apiUrl+'/api/v1';
  solicitudes:SolicitudRepartidor[]=[]; incidencias:EnvioRepartidor[]=[];
@@ -71,20 +72,20 @@ export class AdminAltasComponent implements OnInit {
  ngOnInit(){this.cargar();}
  cargar(){
    this.cargando=true;
-   this.api.solicitudes().subscribe({next:r=>{this.solicitudes=r;this.cargando=false;},error:e=>{this.cargando=false;this.error=true;this.mensaje=`No se pudieron cargar las solicitudes (HTTP ${e.status||'sin conexión'}). Comprobá que aplicaste la migración y reiniciaste el backend.`;}});
+   this.api.solicitudes().subscribe({next:r=>{this.solicitudes=r;this.cargando=false;this.cdr.markForCheck();},error:e=>{this.cargando=false;this.cdr.markForCheck();this.error=true;this.mensaje=`No se pudieron cargar las solicitudes (HTTP ${e.status||'sin conexión'}). Comprobá que aplicaste la migración y reiniciaste el backend.`;}});
    this.http.get<EnvioRepartidor[]>(this.base+'/envios').subscribe({next:r=>this.incidencias=r.filter(e=>e.estado==='INCIDENCIA'),error:()=>this.incidencias=[]});
  }
  aprobar(s:SolicitudRepartidor){
    if(!confirm('¿Aprobar a '+s.nombre+' como repartidor?'))return;
    this.procesando=s.usuarioId;
-   this.api.aprobarSolicitud(s.usuarioId).subscribe({next:()=>{this.procesando=null;this.error=false;this.mensaje='Solicitud aprobada. El usuario debe iniciar sesión nuevamente para actualizar sus permisos.';this.cargar();},error:e=>this.fallo(e)});
+   this.api.aprobarSolicitud(s.usuarioId).subscribe({next:()=>{this.procesando=null;this.cdr.markForCheck();this.error=false;this.mensaje='Solicitud aprobada. El usuario debe iniciar sesión nuevamente para actualizar sus permisos.';this.cargar();},error:e=>this.fallo(e)});
  }
  abrirRechazo(s:SolicitudRepartidor){this.rechazando=s.usuarioId;this.motivo='';}
  confirmarRechazo(s:SolicitudRepartidor){if(!this.motivo.trim())return;
    this.procesando=s.usuarioId;
-   this.api.rechazarSolicitud(s.usuarioId,this.motivo.trim()).subscribe({next:()=>{this.procesando=null;this.rechazando=null;this.motivo='';this.error=false;this.mensaje='Solicitud rechazada y motivo registrado.';this.cargar();},error:e=>this.fallo(e)});
+   this.api.rechazarSolicitud(s.usuarioId,this.motivo.trim()).subscribe({next:()=>{this.procesando=null;this.cdr.markForCheck();this.rechazando=null;this.motivo='';this.error=false;this.mensaje='Solicitud rechazada y motivo registrado.';this.cargar();},error:e=>this.fallo(e)});
  }
- private fallo(e:any){this.procesando=null;this.error=true;this.mensaje=e.status===409?'Esta solicitud ya fue resuelta. Actualizá la lista.':`La operación no se completó (HTTP ${e.status||'sin conexión'}).`;}
+ private fallo(e:any){this.procesando=null;this.cdr.markForCheck();this.error=true;this.mensaje=e.status===409?'Esta solicitud ya fue resuelta. Actualizá la lista.':`La operación no se completó (HTTP ${e.status||'sin conexión'}).`;}
  resolver(id:number,devuelto:boolean){if(!confirm(devuelto?'Confirmo que el paquete fue devuelto.':'Autorizo continuar la entrega.'))return;
    this.http.patch(this.base+'/envios/'+id+'/resolver-incidencia',{paqueteDevuelto:devuelto}).subscribe({next:()=>{this.cargar();this.mensaje='Incidencia resuelta.';},error:()=>{this.error=true;this.mensaje='No se pudo resolver la incidencia.';}});
  }

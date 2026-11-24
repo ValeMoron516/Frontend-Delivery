@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -20,18 +21,18 @@ styleUrls:['./alta-repartidor.component.css'],template:`
     <p *ngIf="solicitud.motivoRechazo">Motivo: {{solicitud.motivoRechazo}}</p>
   </div>
   <div *ngIf="mensaje" role="status" class="driver-message" [class.bad]="error">{{mensaje}}</div>
-  <div class="driver-actions"><button type="button" *ngIf="!solicitud && !auth.esRepartidor()" [disabled]="enviando||cargando" (click)="solicitar()">{{enviando?'Enviando…':'Solicitar ser repartidor'}}</button>
-  <button type="button" (click)="cargar()" [disabled]="cargando">Actualizar estado</button><a routerLink="/panel">Volver a mi panel</a></div>
+  <div class="driver-actions"><button type="button" *ngIf="!solicitud && !auth.esRepartidor()" [disabled]="enviando" (click)="solicitar()">{{enviando?'Enviando…':'Solicitar ser repartidor'}}</button>
+  <button type="button" (click)="cargar()">Actualizar estado</button><a routerLink="/panel">Volver a mi panel</a></div>
   <p class="driver-footnote">Tu cuenta sigue siendo CLIENTE mientras se revisa la solicitud. Las decisiones son definitivas.</p>
  </div>
 </section>`})
 export class AltaRepartidorComponent implements OnInit {
- private api=inject(RepartidoresService); readonly auth=inject(AuthService);
+ private cdr=inject(ChangeDetectorRef); private api=inject(RepartidoresService); readonly auth=inject(AuthService);
  solicitud:SolicitudRepartidor|null=null; enviando=false;cargando=false;error=false;mensaje='';
  ngOnInit(){this.cargar();}
  etiqueta(s:SolicitudRepartidor){return {PENDIENTE:'Pendiente',APROBADA:'Aprobada',RECHAZADA:'Rechazada'}[s.estado];}
- cargar(){this.cargando=true;this.api.miSolicitud().subscribe({next:s=>{this.solicitud=s;this.cargando=false;this.mensaje='';},error:e=>{this.cargando=false;if(e.status!==404){this.error=true;this.mensaje=`No pudimos consultar el estado (HTTP ${e.status||'sin conexión'}).`;}}});}
+ cargar(){this.cargando=true;this.api.miSolicitud().subscribe({next:s=>{this.solicitud=s;this.cargando=false;this.cdr.markForCheck();this.mensaje='';},error:e=>{this.cargando=false;this.cdr.markForCheck();if(e.status!==404){this.error=true;this.mensaje=`No pudimos consultar el estado (HTTP ${e.status||'sin conexión'}).`;}}});}
  solicitar(){if(this.enviando||this.solicitud)return;this.enviando=true;this.error=false;this.mensaje='';
-   this.api.solicitarAlta().subscribe({next:s=>{this.solicitud=s;this.enviando=false;this.mensaje='Tu solicitud fue registrada.';},error:e=>{this.enviando=false;this.error=true;this.mensaje=e.status===409?'Ya existe una solicitud. Actualizá el estado.':e.status===401?'Volvé a iniciar sesión.':`No pudimos registrar la solicitud (HTTP ${e.status||'sin conexión'}).`;}});
+   this.api.solicitarAlta().subscribe({next:s=>{this.solicitud=s;this.enviando=false;this.cdr.markForCheck();this.mensaje='Tu solicitud fue registrada.';},error:e=>{this.enviando=false;this.cdr.markForCheck();this.error=true;this.mensaje=e.status===409?'Ya existe una solicitud. Actualizá el estado.':e.status===401?'Volvé a iniciar sesión.':`No pudimos registrar la solicitud (HTTP ${e.status||'sin conexión'}).`;}});
  }
 }
