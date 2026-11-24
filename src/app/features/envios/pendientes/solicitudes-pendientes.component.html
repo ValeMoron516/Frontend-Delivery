@@ -1,0 +1,37 @@
+<section class="shell">
+  <span class="kicker">DELIVERYAPP · ENVÍOS</span>
+  <h1>Preparar {{ tipo === 'RECIBIR' ? 'recepción' : 'envío' }}</h1>
+  <p class="intro">Guardá la solicitud primero. La cotización se calcula cuando estén las medidas reales del paquete.</p>
+  <div class="tabs"><button type="button" [class.selected]="tipo==='ENVIAR'" (click)="tipo='ENVIAR'">Enviar</button><button type="button" [class.selected]="tipo==='RECIBIR'" (click)="tipo='RECIBIR'">Recibir</button></div>
+  @if(error){<p class="error" role="alert">{{error}}</p>}
+  @if(mensaje){<p class="success" role="status">{{mensaje}}</p>}
+  <form #f="ngForm" (ngSubmit)="crear(f)" class="panel">
+    <h2>{{tipo==='RECIBIR'?'¿Dónde retiramos y entregamos?':'¿Desde dónde enviamos?'}}</h2>
+    <div class="columns"><label>Dirección de retiro<select name="origen" [(ngModel)]="origen" [required]="tipo==='ENVIAR'"><option [ngValue]="0">{{tipo==='RECIBIR'?'Todavía no conozco el retiro':'Elegí origen'}}</option>@for(d of direcciones;track d.id){<option [ngValue]="d.id">{{etiqueta(d)}}</option>}</select></label>
+      <label>Dirección de entrega<select name="destino" [(ngModel)]="destino" required><option [ngValue]="0">Elegí destino</option>@for(d of direcciones;track d.id){<option [ngValue]="d.id">{{etiqueta(d)}}</option>}</select></label></div>
+    <label>¿Qué contiene el paquete? (opcional)<input name="descripcion" [(ngModel)]="descripcion" maxlength="255" placeholder="Ej.: caja con libros" /></label>
+    <p class="hint">Para recibir, podés dejar el retiro pendiente y agregarlo más tarde desde tus direcciones. <a routerLink="/envios/cotizar">Administrar direcciones</a>. No se cotiza hasta completar el retiro y las medidas.</p>
+    <button type="submit" class="primary" [disabled]="trabajando||cargando||f.invalid||(origen!==0&&origen===destino)">{{trabajando?'Guardando…':'Guardar solicitud pendiente'}}</button>
+  </form>
+  @if(enlace){<div class="panel"><h2>Compartí este enlace con quien tiene el paquete</h2><p class="hint">Vence en 48 horas y solo permite informar peso y medidas. No incluye datos personales ni direcciones.</p><input [value]="enlace" readonly aria-label="Enlace para completar paquete" /><button class="primary" type="button" (click)="copiar()">Copiar enlace</button></div>}
+  <div class="panel"><div class="head"><h2>Mis solicitudes pendientes</h2><button type="button" class="secondary" (click)="listar()">Actualizar</button></div>
+    @if(!solicitudes.length){<p class="hint">Todavía no tenés solicitudes pendientes.</p>}
+    @for(s of solicitudes;track s.id){<article class="item"><div class="head"><div><strong>{{s.tipo==='RECIBIR'?'Recibir':'Enviar'}} · {{s.descripcionPaquete||'Paquete sin descripción'}}</strong><p class="hint">{{s.estado.replaceAll('_',' ')}}</p></div><span class="state">{{s.envioId?'Envío #'+s.envioId:''}}</span></div>
+      @if(s.tipo==='RECIBIR' && !s.direccionOrigenId){
+        <div class="panel"><p class="hint">Falta la dirección de retiro. Guardala en tus direcciones y elegila antes de cotizar.</p>
+          <label>Dirección de retiro<select #retiro><option value="">Elegí retiro</option>@for(d of direcciones;track d.id){@if(d.id!==s.direccionDestinoId){<option [value]="d.id">{{etiqueta(d)}}</option>}}</select></label>
+          <button type="button" class="secondary" [disabled]="trabajando||!retiro.value" (click)="fijarOrigen(s,+retiro.value)">Guardar dirección de retiro</button>
+        </div>
+      }
+      @if(s.estado==='ESPERANDO_DATOS'){
+        @if(s.tipo==='RECIBIR'){<button type="button" class="secondary" [disabled]="trabajando" (click)="regenerar(s)">Generar nuevo enlace para compartir</button>}
+        <details><summary>Conozco las medidas: completarlas yo</summary><div class="columns"><label>Peso (kg)<input type="number" [(ngModel)]="medidas.pesoKg" min="0.001" step="any" /></label><label>Largo (cm)<input type="number" [(ngModel)]="medidas.largoCm" min="0.001" step="any" /></label><label>Ancho (cm)<input type="number" [(ngModel)]="medidas.anchoCm" min="0.001" step="any" /></label><label>Alto (cm)<input type="number" [(ngModel)]="medidas.altoCm" min="0.001" step="any" /></label></div><label>Descripción<input [(ngModel)]="medidas.descripcionPaquete" /></label><button type="button" class="primary" [disabled]="trabajando" (click)="completar(s)">Guardar medidas</button></details>
+      }
+      @if(s.estado==='LISTO_PARA_COTIZAR'){
+        <p class="hint">{{s.pesoKg}} kg · {{s.largoCm}} × {{s.anchoCm}} × {{s.altoCm}} cm</p><button type="button" class="primary" [disabled]="trabajando||!s.direccionOrigenId" (click)="cotizar(s)">Consultar precios</button>
+        @if(cotizaciones[s.id];as c){<div class="options"><p>Elegí una opción y aceptá su precio:</p>@for(o of c.opciones;track o.tarifaId){<div class="option"><span>{{o.tipoVehiculo}} · {{o.precio | currency:'ARS':'symbol':'1.2-2'}}</span><button type="button" class="secondary" [disabled]="trabajando" (click)="confirmar(s,o.tarifaId,o.precio)">Confirmar</button></div>}</div>}
+      }
+      @if(s.estado==='CONFIRMADO'){<a routerLink="/envios/mis-envios">Ver envío confirmado</a>}
+    </article>}
+  </div>
+</section>

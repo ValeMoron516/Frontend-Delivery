@@ -17,7 +17,7 @@ export class LoginComponent {
   readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly endpointLoginUrl = `${environment.apiUrl}/auth/login`;
+  readonly endpointLoginUrl = `${environment.apiUrl}/api/v1/auth/login`;
 
   credenciales: LoginRequest = {
     email: '',
@@ -39,28 +39,16 @@ export class LoginComponent {
     this.authService.login(this.credenciales).subscribe({
       next: () => {
         this.cargando.set(false);
-        this.router.navigate(['/productos']);
+        this.router.navigate(['/panel']);
       },
       error: (err) => {
         console.error('Error en login JWT:', err);
         this.cargando.set(false);
         this.mensajeError.set(
           `No se pudo autenticar contra ${this.endpointLoginUrl}. ` +
-          `Verificá tus credenciales, que el backend esté corriendo, o usá el botón "Generar Token JWT de Prueba" abajo.`
+          `Verificá tus credenciales y que el backend esté corriendo.`
         );
       }
-    });
-  }
-
-  /**
-   * Genera un token JWT de prueba en localStorage para que los alumnos puedan
-   * comprobar en la pestaña Network (F12) cómo el `jwtInterceptor` adjunta
-   * el header `Authorization: Bearer <token>` en cada petición HTTP.
-   */
-  iniciarSesionDePrueba(): void {
-    const emailDemo = this.credenciales.email.trim() || 'alumno@tercero.edu.ar';
-    this.authService.loginDePrueba(emailDemo).subscribe(() => {
-      this.router.navigate(['/productos']);
     });
   }
 

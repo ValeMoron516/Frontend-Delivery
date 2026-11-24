@@ -1,26 +1,45 @@
+import { AltaRepartidorComponent } from './features/repartidores/alta-repartidor.component';
+import { AdminAltasComponent } from './features/repartidores/admin-altas.component';
+import { SolicitudesPendientesComponent } from './features/envios/pendientes/solicitudes-pendientes.component';
+import { PaqueteCompartidoComponent } from './features/envios/pendientes/paquete-compartido.component';
 import { Routes } from '@angular/router';
+import { TarifasPanelComponent } from './features/tarifas/tarifas-panel.component';
+import { RepartidoresPanelComponent } from './features/repartidores/repartidores-panel.component';
+import { authGuard } from './core/guards/auth.guard';
+import { gestionRepartidoresGuard, administracionGuard } from './core/guards/role.guard';
 import { LoginComponent } from './features/auth/login/login.component';
-import { InicioComponent } from './shared/inicio.component';
-import { DeliveryPanelPage, DeliveryComoFuncionaPage, DeliverySectionPage } from './features/delivery-design.pages';
-
-const vista = (titulo: string, descripcion: string, icono: string) => ({
-  titulo, descripcion, icono, area: 'VISTA DE DISEÑO', resumen: 'Interfaz compartida: las operaciones deben ser implementadas por el equipo.', opciones: []
-});
+import { InicioComponent } from './shared/inicio-redisenado.component';
+import { RegistroClienteComponent } from './features/auth/registro/registro.component';
+import { NuevoEnvioComponent } from './features/envios/nuevo/nuevo-envio.component';
+import { CotizacionEnvioComponent } from './features/envios/cotizacion/cotizacion.component';
+import { SolicitudEnvioComponent } from './features/envios/solicitud/solicitud.component';
+import { MisEnviosComponent } from './features/envios/mis-envios/mis-envios.component';
+import { SeguimientoEnvioComponent } from './features/envios/seguimiento/seguimiento.component';
+import { DeliveryComoFuncionaPage, DeliverySectionPage } from './features/delivery-design.pages';
+import { DeliveryPanelPage } from './features/delivery-panel-redisenado.component';
 
 export const routes: Routes = [
-  { path: '', component: InicioComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'como-funciona', component: DeliveryComoFuncionaPage },
-  { path: 'panel', redirectTo: 'diseno/cliente', pathMatch: 'full' },
-  { path: 'diseno/cliente', component: DeliveryPanelPage, data: { rol: 'cliente' } },
-  { path: 'diseno/repartidor', component: DeliveryPanelPage, data: { rol: 'repartidor' } },
-  { path: 'diseno/admin', component: DeliveryPanelPage, data: { rol: 'admin' } },
-  { path: 'diseno/modulo/cotizar', component: DeliverySectionPage, data: vista('Cotizar envío', 'Vista de diseño de cotizaciones.', 'calculator') },
-  { path: 'diseno/modulo/solicitar', component: DeliverySectionPage, data: vista('Solicitar envío', 'Vista de diseño de solicitudes.', 'package') },
-  { path: 'diseno/modulo/mis-envios', component: DeliverySectionPage, data: vista('Mis envíos', 'Vista de diseño del historial de envíos.', 'list') },
-  { path: 'diseno/modulo/seguimiento', component: DeliverySectionPage, data: vista('Seguimiento', 'Vista de diseño del seguimiento de envíos.', 'clock') },
-  { path: 'diseno/modulo/envios', component: DeliverySectionPage, data: vista('Envíos', 'Vista de diseño de gestión de envíos.', 'package') },
-  { path: 'diseno/modulo/repartidores', component: DeliverySectionPage, data: vista('Repartidores', 'Vista de diseño de repartidores.', 'truck') },
-  { path: 'diseno/modulo/tarifas', component: DeliverySectionPage, data: vista('Tarifas', 'Vista de diseño de tarifas.', 'calculator') },
-  { path: '**', redirectTo: '' }
+  { path:'', component:InicioComponent },
+  { path:'como-funciona', component:DeliveryComoFuncionaPage },
+  { path:'login', component:LoginComponent },
+  { path:'registro', component:RegistroClienteComponent },
+  { path:'panel', component:DeliveryPanelPage, canActivate:[authGuard] },
+  { path:'paquete/compartido/:token', component:PaqueteCompartidoComponent },
+  { path:'envios/pendientes', component:SolicitudesPendientesComponent, canActivate:[authGuard] },
+  { path:'envios/nuevo', component:NuevoEnvioComponent, canActivate:[authGuard] },
+  { path:'envios/cotizar', component:CotizacionEnvioComponent, canActivate:[authGuard] },
+  { path:'envios', component:DeliverySectionPage, canActivate:[authGuard], data:{area:'ENVÍOS',titulo:'Gestión de envíos',descripcion:'Prepará, solicitá y consultá tus entregas.',resumen:'Cotización conectada y páginas organizadas para el flujo completo de envíos.',icono:'package',opciones:[
+    {titulo:'Cotizar envío',texto:'Consultá el precio real y las opciones compatibles.',icono:'calculator',ruta:'/envios/cotizar'},
+    {titulo:'Solicitar envío',texto:'Confirmación de una cotización y registro del pedido.',icono:'package',ruta:'/envios/solicitar'},
+    {titulo:'Mis envíos',texto:'Listado e historial de solicitudes realizadas.',icono:'list',ruta:'/envios/mis-envios'},
+    {titulo:'Seguimiento',texto:'Etapas registradas, sin geolocalización.',icono:'clock',ruta:'/envios/seguimiento'}
+  ]}},
+  { path:'envios/solicitar', component:SolicitudEnvioComponent, canActivate:[authGuard] },
+  { path:'envios/mis-envios', component:MisEnviosComponent, canActivate:[authGuard] },
+  { path:'envios/seguimiento', component:SeguimientoEnvioComponent, canActivate:[authGuard] },
+  { path:'repartidores/solicitar-alta', component:AltaRepartidorComponent, canActivate:[authGuard] },
+  { path:'repartidores/aprobaciones', component:AdminAltasComponent, canActivate:[authGuard, administracionGuard] },
+  { path:'repartidores', component:RepartidoresPanelComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
+  { path:'tarifas', component:TarifasPanelComponent, canActivate:[authGuard, administracionGuard] },
+  { path:'**', redirectTo:'' }
 ];

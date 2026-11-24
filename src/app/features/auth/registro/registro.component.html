@@ -1,0 +1,46 @@
+<section class="registro-card">
+  <div class="registro-header">
+    <span class="etiqueta">DELIVERYAPP · CLIENTES</span>
+    <h1>Crear cuenta</h1>
+    <p>Registrate para cotizar y solicitar tus envíos.</p>
+  </div>
+
+  @if (mensajeError()) {
+    <p class="error" role="alert">{{ mensajeError() }}</p>
+  }
+
+  <form (ngSubmit)="registrar(formRegistro)" #formRegistro="ngForm">
+    <div class="dos-columnas">
+      <div class="campo">
+        <label for="registro-nombre">Nombre *</label>
+        <input id="registro-nombre" name="nombre" type="text" [(ngModel)]="datos.nombre" required maxlength="80" autocomplete="given-name" placeholder="Tu nombre" />
+      </div>
+      <div class="campo">
+        <label for="registro-apellido">Apellido *</label>
+        <input id="registro-apellido" name="apellido" type="text" [(ngModel)]="datos.apellido" required maxlength="80" autocomplete="family-name" placeholder="Tu apellido" />
+      </div>
+    </div>
+    <div class="campo">
+      <label for="registro-telefono">Teléfono *</label>
+      <input id="registro-telefono" name="telefono" type="tel" [(ngModel)]="datos.telefono" required maxlength="30" autocomplete="tel" placeholder="Ej.: 2474 123456" />
+    </div>
+    <div class="campo">
+      <label for="registro-email">Correo electrónico *</label>
+      <input id="registro-email" name="email" type="email" [(ngModel)]="datos.email" required email maxlength="50" autocomplete="email" placeholder="tu-correo@ejemplo.com" />
+    </div>
+    <div class="dos-columnas">
+      <div class="campo">
+        <label for="registro-password">Contraseña *</label>
+        <input id="registro-password" name="password" type="password" [(ngModel)]="datos.password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+      </div>
+      <div class="campo">
+        <label for="registro-confirmar">Repetir contraseña *</label>
+        <input id="registro-confirmar" name="confirmarPassword" type="password" [(ngModel)]="confirmarPassword" required minlength="8" autocomplete="new-password" placeholder="Repetí tu contraseña" />
+      </div>
+    </div>
+    <button type="submit" [disabled]="formRegistro.invalid || cargando()">
+      {{ cargando() ? 'Creando cuenta...' : 'Crear cuenta de cliente' }}
+    </button>
+  </form>
+  <p class="pie">¿Ya tenés una cuenta? <a routerLink="/login">Iniciar sesión</a></p>
+</section>

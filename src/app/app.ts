@@ -15,15 +15,15 @@ export class App {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly path = signal(this.router.url.split('?')[0]);
-  readonly esRutaPublica = computed(() => ['/', '/como-funciona', '/login', '/registro'].includes(this.path()));
-  // Solamente navegación visual de referencia, no concede permisos reales.
-  readonly esAdministradorVista = computed(() => this.path().startsWith('/diseno/admin'));
-  readonly esRepartidorVista = computed(() => this.path().startsWith('/diseno/repartidor'));
-  readonly rolVista = computed(() => this.esAdministradorVista() ? 'Administración · vista de diseño' : this.esRepartidorVista() ? 'Repartidor · vista de diseño' : 'Cliente · vista de diseño');
+  readonly esRutaPublica = computed(() => ['/', '/como-funciona', '/login', '/registro'].includes(this.path()) || this.path().startsWith('/paquete/compartido/'));
 
   constructor() {
     this.router.events.pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
       .subscribe(evento => this.path.set(evento.urlAfterRedirects.split('?')[0]));
+  }
+
+  cambiarModo(modo: 'CLIENTE' | 'REPARTIDOR' | 'ADMIN'): void {
+    if (this.auth.seleccionarModo(modo)) void this.router.navigate(['/panel']);
   }
 
   cerrarSesion(): void {
