@@ -10,13 +10,14 @@ import { UiIconComponent } from './ui-icon.component';
   template: `
     <section class="dv-hero" aria-labelledby="dv-hero-title">
       <div class="dv-hero-main">
-        <div class="dv-overline"><span class="dv-pulse" aria-hidden="true"></span> DELIVERYAPP · ENVÍOS SIN COMPLICACIONES</div>
-        <h1 id="dv-hero-title">De un lugar a otro, <span>todo bajo control.</span></h1>
-        <p>Prepará tu envío, conocé el precio y seguí cada etapa desde un solo lugar. Claro para quien envía y para quien recibe.</p>
+        <div class="dv-overline"><span class="dv-pulse" aria-hidden="true"></span> DELIVERYAPP · UNA FORMA MÁS CLARA DE ENVIAR</div>
+        <h1 id="dv-hero-title">Tus envíos, <span>más simples desde el primer paso.</span></h1>
+        <p>Enviá o recibí paquetes, compará precios y consultá cada etapa. Todo organizado, desde tu cuenta y sin complicaciones.</p>
         <div class="dv-hero-actions">
           <a routerLink="/registro" class="dv-cta dv-cta-primary">Empezar ahora <span aria-hidden="true">→</span></a>
           <a routerLink="/como-funciona" class="dv-cta dv-cta-outline">Cómo funciona</a>
         </div>
+        <div class="dv-hero-highlight"><span class="dv-highlight-number">01 / 03</span><span>Precios claros, solicitudes sencillas y seguimiento sin GPS en vivo.</span></div>
         <div class="dv-trust-row">
           <span><app-ui-icon name="check" /> Tarifa clara</span>
           <span><app-ui-icon name="package" /> Seguimiento por etapas</span>
@@ -27,6 +28,8 @@ import { UiIconComponent } from './ui-icon.component';
         <img src="/branding/delivery-ruta.svg" alt="Ilustración de un paquete que recorre una ruta con etapas de retiro y entrega" width="620" height="460" />
       </div>
     </section>
+
+    <div class="dv-home-intro"><span>ENVÍOS Y RECEPCIONES</span><strong>La misma plataforma para quien envía y para quien recibe.</strong><a routerLink="/registro">Empezar →</a></div>
 
     <section class="dv-process" aria-labelledby="dv-process-title">
       <div class="dv-section-heading">
