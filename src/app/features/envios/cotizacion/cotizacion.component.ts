@@ -189,7 +189,7 @@ export class CotizacionEnvioComponent implements OnInit {
     this.envios.cotizar({ ...this.paquete, descripcionPaquete: this.paquete.descripcionPaquete.trim() })
       .pipe(finalize(() => { this.cotizando = false; this.cdr.markForCheck(); }))
       .subscribe({
-        next: (cotizacion) => { this.cotizacion = cotizacion; this.cdr.markForCheck(); },
+        next: (cotizacion) => { this.cotizacion = { ...cotizacion, opciones: cotizacion.opciones.filter(opcion => !/^E2E(?:_|$)/i.test(opcion.tipoVehiculo)) }; this.cdr.markForCheck(); },
         error: (error: HttpErrorResponse) => {
           this.errorCotizacion = error.status === 401 || error.status === 403
             ? 'Tu sesión no tiene permisos para cotizar. Iniciá sesión nuevamente.'
