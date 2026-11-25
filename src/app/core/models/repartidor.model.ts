@@ -14,3 +14,14 @@ export interface GananciaRepartidor {
   idGanancia: number; envioId: number; montoLiquidado: number; fechaLiquidacion: string;
 }
 export interface PaginaGanancias { data: GananciaRepartidor[]; meta?: unknown; }
+
+export interface SolicitudRepartidor {
+  usuarioId: number;
+  nombre: string;
+  email: string;
+  estado: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
+  motivoRechazo: string | null;
+  vehiculoActId: number | null;
+  fechaSolicitud: string;
+  fechaResolucion: string | null;
+}
