@@ -3,3 +3,20 @@
 .direccion-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 18px;color:#475569;font-size:13px}.secondary-inline{font:inherit;font-size:12px;font-weight:700;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:9px 13px;cursor:pointer}.secondary-inline:hover:not(:disabled){background:#dbeafe}.secondary-inline:disabled{opacity:.6;cursor:not-allowed}.direccion-form{margin:0 0 18px}.direccion-form h2{font-size:18px;color:#102a4c;margin:0 0 13px}.direccion-form .primary{max-width:260px}.choose-option{margin-top:9px;padding:8px 10px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.choose-option:hover{background:#1d4ed8}
 
 .tipo-switch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tipo-switch button{border:1px solid #cbd5e1;background:white;color:#264466;font:inherit;font-size:13px;font-weight:750;padding:12px 18px;border-radius:11px;cursor:pointer}.tipo-switch button.elegido{background:#2563eb;border-color:#2563eb;color:#fff}.tipo-switch button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+
+/* Etapa Franco: controles y formulario cómodos en teléfonos */
+@media(max-width:600px){
+ .cotizador{min-width:0}
+ .heading{gap:10px}
+ .layout,.panel,.direccion-form{min-width:0}
+ .fields.two,.fields.four{grid-template-columns:minmax(0,1fr)}
+ .panel{padding:16px}
+ .direccion-tools{align-items:stretch;flex-direction:column}
+ .direccion-tools button,.direccion-form .primary,.tipo-switch button{width:100%;max-width:none;min-height:44px}
+ .tipo-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tipo-switch button{padding:10px 8px}
+ .option{flex-direction:column;align-items:stretch}
+ .option-right{text-align:left}
+ .option-right .choose-option{display:block;width:100%;min-height:44px}
+ .field input,.field select{font-size:16px;min-height:44px}
+}

@@ -107,6 +107,8 @@ export class CotizacionEnvioComponent implements OnInit {
         const ids = new Set(this.direcciones.map(d => d.id));
         if (!ids.has(this.paquete.direccionOrigenId)) this.paquete.direccionOrigenId = 0;
         if (!ids.has(this.paquete.direccionDestinoId)) this.paquete.direccionDestinoId = 0;
+        // Facilita el alta de las primeras direcciones sin salir de la cotización.
+        if (this.direcciones.length < 2) this.mostrandoFormularioDireccion = true;
         this.cdr.markForCheck();
       },
       error: (error: HttpErrorResponse | Error) => {
