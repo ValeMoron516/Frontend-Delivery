@@ -108,7 +108,7 @@
         @if (resultado.precioRecomendado !== null) {
           <span class="eyebrow">PRECIO RECOMENDADO</span>
           <strong class="amount">{{ resultado.precioRecomendado | currency:'ARS':'symbol':'1.2-2' }}</strong>
-          <p class="help">Calculado por Spring Boot. La disponibilidad del repartidor puede variar.</p>
+          <p class="help">Calculado automáticamente según las tarifas vigentes. La disponibilidad del repartidor puede variar.</p>
         }
         <p class="message info">{{ resultado.mensaje }}</p>
         <h3>Opciones compatibles</h3>

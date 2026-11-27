@@ -27,7 +27,7 @@
       <article class="rp-card">
         <p class="rp-overline">GANANCIAS</p>
         <h2>{{ formatoMonto(balance) }}</h2>
-        <p>Saldo acumulado informado por Spring Boot</p>
+        <p>Saldo acumulado de tus entregas</p>
         <h3>Movimientos recientes</h3>
         <p *ngIf="!ganancias.length" class="rp-note">Todavía no hay movimientos registrados.</p>
         <div *ngFor="let g of ganancias" class="rp-line">
@@ -70,7 +70,7 @@
     </article>
     <article class="rp-card rp-wide">
       <h2>Ofertas disponibles</h2>
-      <p class="rp-note">Aceptar una oferta asignará un envío real. El backend verifica compatibilidad y disponibilidad.</p>
+      <p class="rp-note">Aceptar una oferta asignará un envío real. El sistema verifica compatibilidad y disponibilidad.</p>
       <p *ngIf="!ofertas.length" class="rp-note">No hay ofertas disponibles actualmente.</p>
       <div class="rp-shipment" *ngFor="let oferta of ofertas">
         <div><strong>Envío #{{oferta.idEnvio}}</strong><p>{{oferta.tipoVehiculo}} · {{formatoMonto(oferta.costoEnvio)}}</p></div>

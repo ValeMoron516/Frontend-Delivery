@@ -6,7 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { EnvioRepartidor, SolicitudRepartidor } from '../../core/models/repartidor.model';
 import { RepartidoresService } from '../../core/services/repartidores.service';
-
+import { textoDeError } from '../../core/utils/mensaje-error';
 @Component({
  selector:'app-admin-altas', standalone:true, imports:[CommonModule, FormsModule],
  styleUrls:['./admin-altas.component.css'], template:`
@@ -72,7 +72,7 @@ export class AdminAltasComponent implements OnInit {
  ngOnInit(){this.cargar();}
  cargar(){
    this.cargando=true;
-   this.api.solicitudes().subscribe({next:r=>{this.solicitudes=r;this.cargando=false;this.cdr.markForCheck();},error:e=>{this.cargando=false;this.cdr.markForCheck();this.error=true;this.mensaje=`No se pudieron cargar las solicitudes (HTTP ${e.status||'sin conexión'}). Comprobá que aplicaste la migración y reiniciaste el backend.`;}});
+   this.api.solicitudes().subscribe({next:r=>{this.solicitudes=r;this.cargando=false;this.cdr.markForCheck();},error:e=>{this.cargando=false;this.cdr.markForCheck();this.error=true;this.mensaje='No se pudieron cargar las solicitudes. '+textoDeError(e);}});
    this.http.get<EnvioRepartidor[]>(this.base+'/envios').subscribe({next:r=>this.incidencias=r.filter(e=>e.estado==='INCIDENCIA'),error:()=>this.incidencias=[]});
  }
  aprobar(s:SolicitudRepartidor){
@@ -85,7 +85,7 @@ export class AdminAltasComponent implements OnInit {
    this.procesando=s.usuarioId;
    this.api.rechazarSolicitud(s.usuarioId,this.motivo.trim()).subscribe({next:()=>{this.procesando=null;this.cdr.markForCheck();this.rechazando=null;this.motivo='';this.error=false;this.mensaje='Solicitud rechazada y motivo registrado.';this.cargar();},error:e=>this.fallo(e)});
  }
- private fallo(e:any){this.procesando=null;this.cdr.markForCheck();this.error=true;this.mensaje=e.status===409?'Esta solicitud ya fue resuelta. Actualizá la lista.':`La operación no se completó (HTTP ${e.status||'sin conexión'}).`;}
+ private fallo(e:any){this.procesando=null;this.cdr.markForCheck();this.error=true;this.mensaje=e.status===409?'Esta solicitud ya fue resuelta. Actualizá la lista.':'La operación no se completó. '+textoDeError(e);}
  resolver(id:number,devuelto:boolean){if(!confirm(devuelto?'Confirmo que el paquete fue devuelto.':'Autorizo continuar la entrega.'))return;
    this.http.patch(this.base+'/envios/'+id+'/resolver-incidencia',{paqueteDevuelto:devuelto}).subscribe({next:()=>{this.cargar();this.mensaje='Incidencia resuelta.';},error:()=>{this.error=true;this.mensaje='No se pudo resolver la incidencia.';}});
  }
