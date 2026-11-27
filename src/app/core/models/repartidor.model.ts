@@ -5,6 +5,8 @@ export interface RepartidorPerfil {
   saldoAcumulado: number; calificacionPromedio: number; vehiculoActId: number | null;
   ocupado: boolean; puedeRecibirEnvios: boolean;
 }
+export interface DireccionOperativa { calle: string; numero: string; ciudad: string; codigoPostal: string; indicacionesExtra: string | null; }
+export interface DireccionesRepartidor { origen: DireccionOperativa | null; destino: DireccionOperativa | null; }
 export interface EnvioRepartidor {
   idEnvio: number; estado: string; costoEnvio: number; descripcionPaquete: string;
   pesoPaqueteKg: number; fechaSolicitud: string; repartidorId: number | null;

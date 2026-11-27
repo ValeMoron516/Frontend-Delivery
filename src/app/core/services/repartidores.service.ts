@@ -2,7 +2,7 @@ import { timeout } from 'rxjs';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { EnvioRepartidor, OfertaRepartidor, PaginaGanancias, RepartidorPerfil, SesionRepartidor, SolicitudRepartidor } from '../models/repartidor.model';
+import { DireccionesRepartidor, EnvioRepartidor, OfertaRepartidor, PaginaGanancias, RepartidorPerfil, SesionRepartidor, SolicitudRepartidor } from '../models/repartidor.model';
 
 /** Peticiones JWT; Angular no decide quién puede recibir ni cuánto cuesta un envío. */
 @Injectable({ providedIn: 'root' })
@@ -25,6 +25,9 @@ export class RepartidoresService {
   incidencia(idEnvio: number, motivo: string) { return this.http.patch<EnvioRepartidor>(`${this.base}/envios/${idEnvio}/incidencia`, { motivo }); }
   desistir(idEnvio: number, motivo: string) { return this.http.patch<EnvioRepartidor>(`${this.base}/envios/${idEnvio}/desistir`, { motivo }); }
   aceptar(idEnvio: number) { return this.http.patch<EnvioRepartidor>(`${this.base}/envios/${idEnvio}/aceptar`, {}); }
+  direccionesEnvio(idEnvio: number) {
+    return this.http.get<DireccionesRepartidor>(`${this.base}/envios/${idEnvio}/direcciones-repartidor`);
+  }
   misEnvios(id: number) { return this.http.get<EnvioRepartidor[]>(`${this.base}/repartidores/${id}/envios-activos`); }
   historial(id: number) { return this.http.get<EnvioRepartidor[]>(`${this.base}/repartidores/${id}/historial-pedidos`); }
   ganancias(id: number) { return this.http.get<PaginaGanancias>(`${this.base}/repartidores/${id}/ganancias`, { params: { page: 1, limit: 20 } }); }

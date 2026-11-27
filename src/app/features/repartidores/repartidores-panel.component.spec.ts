@@ -17,7 +17,7 @@ describe('Repartidores - panel y operaciones', () => {
     ganancias: ReturnType<typeof vi.fn>; balance: ReturnType<typeof vi.fn>;
     presencia: ReturnType<typeof vi.fn>; salir: ReturnType<typeof vi.fn>; vehiculoActivo: ReturnType<typeof vi.fn>;
     aceptar: ReturnType<typeof vi.fn>; avanzar: ReturnType<typeof vi.fn>; desistir: ReturnType<typeof vi.fn>; incidencia: ReturnType<typeof vi.fn>;
-    confirmarEntrega: ReturnType<typeof vi.fn>;
+    confirmarEntrega: ReturnType<typeof vi.fn>; direccionesEnvio: ReturnType<typeof vi.fn>;
   };
   beforeEach(() => {
     api = {
@@ -34,6 +34,7 @@ describe('Repartidores - panel y operaciones', () => {
       desistir: vi.fn().mockReturnValue(of(envio)),
       incidencia: vi.fn().mockReturnValue(of(envio)),
       avanzar: vi.fn().mockReturnValue(of({ ...envio, estado: 'EN_ORIGEN' })),
+      direccionesEnvio: vi.fn().mockReturnValue(of({ origen: { calle: 'San Martin', numero: '10', ciudad: 'Rojas', codigoPostal: '2705', indicacionesExtra: null }, destino: { calle: 'Belgrano', numero: '22', ciudad: 'Rojas', codigoPostal: '2705', indicacionesExtra: null } })),
       confirmarEntrega: vi.fn().mockReturnValue(of({ ...envio, estado: 'ENTREGADO' }))
     };
     TestBed.configureTestingModule({ providers: [{ provide: RepartidoresService, useValue: api }] });
@@ -46,6 +47,7 @@ describe('Repartidores - panel y operaciones', () => {
     expect(pagina.esRepartidor).toBe(true);
     expect(pagina.perfil?.idRepartidor).toBe(7);
     expect(pagina.activos[0].idEnvio).toBe(15);
+    expect(pagina.direcciones[15].destino?.calle).toBe('Belgrano');
     expect(pagina.balance).toBe(2500);
   });
 

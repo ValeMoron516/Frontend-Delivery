@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin, of, switchMap, interval, Subscription } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RepartidoresService } from '../../core/services/repartidores.service';
-import { EnvioRepartidor, GananciaRepartidor, OfertaRepartidor, RepartidorPerfil, SesionRepartidor } from '../../core/models/repartidor.model';
+import { DireccionOperativa, DireccionesRepartidor, EnvioRepartidor, GananciaRepartidor, OfertaRepartidor, RepartidorPerfil, SesionRepartidor } from '../../core/models/repartidor.model';
 
 @Component({
   selector: 'app-repartidores-panel', standalone: true, imports: [CommonModule, FormsModule],
@@ -17,6 +17,8 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   sesion: SesionRepartidor | null = null;
   perfil: RepartidorPerfil | null = null;
   activos: EnvioRepartidor[] = [];
+  direcciones: Record<number, DireccionesRepartidor> = {};
+  errorDirecciones: Record<number, boolean> = {};
   ofertas: OfertaRepartidor[] = [];
   ganancias: GananciaRepartidor[] = [];
   balance: number | null = null;
@@ -67,6 +69,14 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
         this.perfil = data.perfil;
         this.vehiculoId = data.perfil?.vehiculoActId ?? null;
         this.activos = data.activos;
+        this.direcciones = {};
+        this.errorDirecciones = {};
+        for (const envio of this.activos) {
+          this.api.direccionesEnvio(envio.idEnvio).subscribe({
+            next: direcciones => { this.direcciones[envio.idEnvio] = direcciones; this.actualizar(); },
+            error: () => { this.errorDirecciones[envio.idEnvio] = true; this.actualizar(); }
+          });
+        }
         this.ofertas = data.ofertas;
         this.ganancias = data.ganancias.data;
         this.balance = data.balance;
@@ -80,6 +90,8 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
         this.perfil = null;
         this.vehiculoId = null;
         this.activos = [];
+        this.direcciones = {};
+        this.errorDirecciones = {};
         this.ofertas = [];
         this.ganancias = [];
         this.balance = null;
@@ -133,6 +145,15 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
       next: r => { alCompletar(r); this.mensaje = 'Operación registrada correctamente.'; this.actualizar(); },
       error: e => { this.error = this.errorTexto(e); this.actualizar(); }
     });
+  }
+  formatoDireccion(direccion: DireccionOperativa | null | undefined): string {
+    if (!direccion) return 'Dirección no disponible';
+    return [direccion.calle, direccion.numero, direccion.ciudad, direccion.codigoPostal]
+      .filter(Boolean).join(', ');
+  }
+  mapaDireccion(direccion: DireccionOperativa | null | undefined): string {
+    return 'https://www.google.com/maps/search/?api=1&query=' +
+      encodeURIComponent(this.formatoDireccion(direccion));
   }
   formatoMonto(monto: number | null | undefined): string {
     return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(monto ?? 0);

@@ -40,6 +40,17 @@
       <p class="rp-note" *ngIf="!activos.length">Todavía no tenés envíos asociados a tu cuenta.</p>
       <div class="rp-shipment" *ngFor="let envio of activos">
         <div><strong>Envío #{{envio.idEnvio}}</strong><p>{{envio.descripcionPaquete || 'Paquete sin descripción'}} · {{formatoMonto(envio.costoEnvio)}}</p><span class="rp-state">{{envio.estado.replaceAll('_',' ')}}</span></div>
+        <div class="rp-addresses" *ngIf="direcciones[envio.idEnvio] as d">
+          <div class="rp-address"><strong>Retiro</strong><p>{{ formatoDireccion(d.origen) }}</p>
+            <p class="rp-note" *ngIf="d.origen?.indicacionesExtra">{{ d.origen?.indicacionesExtra }}</p>
+            <a *ngIf="d.origen" [href]="mapaDireccion(d.origen)" target="_blank" rel="noopener noreferrer">Ver ubicación de retiro</a>
+          </div>
+          <div class="rp-address"><strong>Entrega</strong><p>{{ formatoDireccion(d.destino) }}</p>
+            <p class="rp-note" *ngIf="d.destino?.indicacionesExtra">{{ d.destino?.indicacionesExtra }}</p>
+            <a *ngIf="d.destino" [href]="mapaDireccion(d.destino)" target="_blank" rel="noopener noreferrer">Ver ubicación de entrega</a>
+          </div>
+        </div>
+        <p class="rp-note" *ngIf="errorDirecciones[envio.idEnvio]">No se pudieron consultar las direcciones de esta asignación.</p>
         <div class="rp-actions" *ngIf="envio.estado === 'REPARTIDOR_ASIGNADO' || envio.estado === 'EN_ORIGEN'">
           <button *ngIf="envio.estado === 'REPARTIDOR_ASIGNADO'" type="button" [disabled]="ocupada" (click)="avanzar(envio,'EN_ORIGEN')">Registrar llegada al origen</button>
           <button *ngIf="envio.estado === 'EN_ORIGEN'" type="button" [disabled]="ocupada" (click)="avanzar(envio,'EN_CAMINO')">Registrar salida hacia destino</button>
