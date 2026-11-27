@@ -31,7 +31,7 @@ export class AuthService {
   // El modo controla la pantalla, no los permisos: Spring Boot sigue autorizando cada acción.
   readonly modoActivo = signal<'CLIENTE' | 'REPARTIDOR' | 'ADMIN'>(this.modoInicial(this.leerRoles()));
   readonly esAdministrador = computed(() => this.rolesActuales().some(rol => rol === 'ADMIN' || rol === 'ADMINISTRADOR'));
-  readonly esRepartidor = computed(() => this.rolesActuales().includes('REPARTIDOR')); 
+  readonly esRepartidor = computed(() => this.rolesActuales().includes('REPARTIDOR'));
 
   // Signal reactivo para que la barra de navegación sepa en todo momento si hay sesión activa
   estaAutenticado = signal<boolean>(this.tieneTokenGuardado());
