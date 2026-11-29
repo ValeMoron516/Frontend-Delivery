@@ -1,18 +1,18 @@
-﻿<section class="contenedor-login">
+﻿﻿<section class="contenedor-login">
   <div class="encabezado-login">
-    <h2>Iniciar sesi├│n en DeliveryApp</h2>
-    <p class="subtitulo">Ingres├í con tu correo y contrase├▒a para acceder a tus env├¡os.</p>
+    <h2>Iniciar sesión en DeliveryApp</h2>
+    <p class="subtitulo">Ingresá con tu correo y contraseña para acceder a tus envíos.</p>
   </div>
 
   @if (authService.estaAutenticado()) {
     <div class="estado-caja estado-activo">
-      <h3>Ô£à Sesi├│n JWT Activa</h3>
+      <h3>Ô£à Sesión JWT Activa</h3>
       <p>Usuario: <strong>{{ authService.usuarioActual() }}</strong></p>
-      <p>El token se env├¡a autom├íticamente con las peticiones de la API.</p>
+      <p>El token se envía automáticamente con las peticiones de la API.</p>
       <div class="acciones-sesion">
-        <a routerLink="/envios/cotizar" class="btn btn-primario">Cotizar env├¡o</a>
+        <a routerLink="/envios/cotizar" class="btn btn-primario">Cotizar envío</a>
         <button type="button" class="btn btn-peligro" (click)="cerrarSesion()">
-          Cerrar Sesi├│n (Borrar JWT)
+          Cerrar Sesión (Borrar JWT)
         </button>
       </div>
     </div>
@@ -27,7 +27,7 @@
 
   <form (ngSubmit)="iniciarSesion()" #formLogin="ngForm" class="formulario-login">
     <div class="campo">
-      <label for="email">Correo electr├│nico *</label>
+      <label for="email">Correo electrónico *</label>
       <input
         type="text"
         id="email"
@@ -39,14 +39,14 @@
     </div>
 
     <div class="campo">
-      <label for="password">Contrase├▒a *</label>
+      <label for="password">Contraseña *</label>
       <input
         type="password"
         id="password"
         name="password"
         [(ngModel)]="credenciales.password"
         required
-        placeholder="ÔÇóÔÇóÔÇóÔÇóÔÇóÔÇóÔÇóÔÇó"
+        placeholder="••••••••"
       />
     </div>
 
@@ -56,7 +56,7 @@
         class="btn btn-primario"
         [disabled]="formLogin.invalid || cargando()"
       >
-        {{ cargando() ? 'Autenticando...' : 'Iniciar sesi├│n' }}
+        {{ cargando() ? 'Autenticando...' : 'Iniciar sesión' }}
       </button>
     </div>
   </form>
