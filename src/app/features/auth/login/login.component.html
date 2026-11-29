@@ -6,21 +6,28 @@
 
   @if (authService.estaAutenticado()) {
     <div class="estado-caja estado-activo">
-      <h3>✅ Sesión JWT Activa</h3>
+      <h3>✅ Sesión iniciada</h3>
       <p>Usuario: <strong>{{ authService.usuarioActual() }}</strong></p>
-      <p>El token se envía automáticamente con las peticiones de la API.</p>
+      <p>Ya podés cotizar y seguir tus envíos.</p>
       <div class="acciones-sesion">
         <a routerLink="/envios/cotizar" class="btn btn-primario">Cotizar envío</a>
         <button type="button" class="btn btn-peligro" (click)="cerrarSesion()">
-          Cerrar Sesión (Borrar JWT)
+          Cerrar sesión
         </button>
       </div>
     </div>
   }
 
+  @if (sesionVencida()) {
+    <div class="estado-caja estado-error" role="alert">
+      <h3>⏱️ Tu sesión venció</h3>
+      <p>Por seguridad, la sesión se cierra a los 45 minutos. Ingresá de nuevo para continuar.</p>
+    </div>
+  }
+
   @if (mensajeError()) {
-    <div class="estado-caja estado-error">
-      <h3>⚠️ Error al autenticar con el Backend</h3>
+    <div class="estado-caja estado-error" role="alert">
+      <h3>⚠️ No se pudo iniciar sesión</h3>
       <p>{{ mensajeError() }}</p>
     </div>
   }
@@ -56,7 +63,7 @@
         class="btn btn-primario"
         [disabled]="formLogin.invalid || cargando()"
       >
-        {{ cargando() ? 'Autenticando...' : 'Iniciar sesión' }}
+        {{ cargando() ? 'Ingresando...' : 'Iniciar sesión' }}
       </button>
     </div>
   </form>

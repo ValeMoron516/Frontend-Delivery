@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { RepartidoresService } from '../../core/services/repartidores.service';
 import { AuthService } from '../../core/services/auth.service';
 import { SolicitudRepartidor } from '../../core/models/repartidor.model';
+import { textoDeError } from '../../core/utils/mensaje-error';
 
 @Component({selector:'app-alta-repartidor',standalone:true,imports:[CommonModule,RouterLink],
 styleUrls:['./alta-repartidor.component.css'],template:`
@@ -31,8 +32,8 @@ export class AltaRepartidorComponent implements OnInit {
  solicitud:SolicitudRepartidor|null=null; enviando=false;cargando=false;error=false;mensaje='';
  ngOnInit(){this.cargar();}
  etiqueta(s:SolicitudRepartidor){return {PENDIENTE:'Pendiente',APROBADA:'Aprobada',RECHAZADA:'Rechazada'}[s.estado];}
- cargar(){this.cargando=true;this.api.miSolicitud().subscribe({next:s=>{this.solicitud=s;this.cargando=false;this.cdr.markForCheck();this.mensaje='';},error:e=>{this.cargando=false;this.cdr.markForCheck();if(e.status!==404){this.error=true;this.mensaje=`No pudimos consultar el estado (HTTP ${e.status||'sin conexión'}).`;}}});}
+ cargar(){this.cargando=true;this.api.miSolicitud().subscribe({next:s=>{this.solicitud=s;this.cargando=false;this.cdr.markForCheck();this.mensaje='';},error:e=>{this.cargando=false;this.cdr.markForCheck();if(e.status!==404){this.error=true;this.mensaje='No pudimos consultar el estado. '+textoDeError(e);}}});}
  solicitar(){if(this.enviando||this.solicitud)return;this.enviando=true;this.error=false;this.mensaje='';
-   this.api.solicitarAlta().subscribe({next:s=>{this.solicitud=s;this.enviando=false;this.cdr.markForCheck();this.mensaje='Tu solicitud fue registrada.';},error:e=>{this.enviando=false;this.cdr.markForCheck();this.error=true;this.mensaje=e.status===409?'Ya existe una solicitud. Actualizá el estado.':e.status===401?'Volvé a iniciar sesión.':`No pudimos registrar la solicitud (HTTP ${e.status||'sin conexión'}).`;}});
+   this.api.solicitarAlta().subscribe({next:s=>{this.solicitud=s;this.enviando=false;this.cdr.markForCheck();this.mensaje='Tu solicitud fue registrada.';},error:e=>{this.enviando=false;this.cdr.markForCheck();this.error=true;this.mensaje=e.status===409?'Ya existe una solicitud. Actualizá el estado.':'No pudimos registrar la solicitud. '+textoDeError(e);}});
  }
 }

@@ -96,7 +96,7 @@ describe('Etapa 2 - Cotización automática', () => {
     pagina.cargarDirecciones();
     http.expectOne(`${api}/auth/me`).flush({ message: 'Proxy error' }, { status: 502, statusText: 'Bad Gateway' });
     expect(pagina.cargandoDirecciones).toBe(false);
-    expect(pagina.errorDirecciones).toContain('Spring Boot');
+    expect(pagina.errorDirecciones).toContain('No se pudo conectar con el servidor');
   });
 
   it('guarda una dirección y vuelve a cargar el listado', () => {
