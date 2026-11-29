@@ -41,7 +41,12 @@
           <a routerLink="/tarifas" routerLinkActive="active"><app-ui-icon name="tag" /> Tarifas</a>
         } @else if (auth.modoActivo() === 'REPARTIDOR' && auth.esRepartidor()) {
           <span class="da-nav-label">MI TRABAJO</span>
-          <a routerLink="/repartidores" routerLinkActive="active"><app-ui-icon name="truck" /> Mis entregas y asignaciones</a>
+          <a routerLink="/repartidores" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><app-ui-icon name="truck" /> Mis entregas y asignaciones</a>
+          <a routerLink="/repartidores/historial" routerLinkActive="active"><app-ui-icon name="list" /> Historial de entregas</a>
+          <a routerLink="/repartidores/ganancias" routerLinkActive="active"><app-ui-icon name="tag" /> Mis ganancias</a>
+          <a routerLink="/repartidores/notificaciones" routerLinkActive="active"><app-ui-icon name="clock" /> Mis notificaciones</a>
+          <a routerLink="/repartidores/calificaciones" routerLinkActive="active"><app-ui-icon name="check" /> Mis calificaciones</a>
+          <a routerLink="/repartidores/perfil" routerLinkActive="active"><app-ui-icon name="user" /> Mi perfil</a>
         } @else {
           <span class="da-nav-label">MIS ENVÍOS</span>
           <a routerLink="/envios/nuevo" routerLinkActive="active"><app-ui-icon name="package" /> Nuevo envío</a>
