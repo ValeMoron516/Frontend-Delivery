@@ -44,9 +44,13 @@ export class LoginComponent {
       error: (err) => {
         console.error('Error en login JWT:', err);
         this.cargando.set(false);
+        const detalle = typeof err.error === 'object' && err.error !== null
+          ? (err.error.message || err.error.detail || err.error.error)
+          : typeof err.error === 'string' ? err.error : null;
         this.mensajeError.set(
-          `No se pudo autenticar contra ${this.endpointLoginUrl}. ` +
-          `Verificá tus credenciales y que el backend esté corriendo.`
+          err.status === 0
+            ? 'No se pudo conectar con http://localhost:8080. Revisá Spring Boot y CORS.'
+            : `Inicio de sesión rechazado (HTTP ${err.status}): ${detalle || err.message || 'Sin detalle del servidor'}`
         );
       }
     });

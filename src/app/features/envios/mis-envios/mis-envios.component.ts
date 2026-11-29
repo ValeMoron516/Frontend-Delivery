@@ -4,6 +4,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Envio } from '../../../core/models/envio.model';
 import { EnvioService } from '../../../core/services/envio.service';
+import { textoDeError } from '../../../core/utils/mensaje-error';
 import { CalificarRepartidorComponent } from './calificar-repartidor.component';
 
 @Component({
@@ -59,7 +60,7 @@ export class MisEnviosComponent implements OnInit {
     this.cargando.set(true); this.error.set('');
     this.servicio.obtenerMisEnvios().subscribe({
       next: datos => { this.envios.set([...datos].sort((a,b) => b.idEnvio - a.idEnvio)); this.cargando.set(false); },
-      error: (e: HttpErrorResponse) => { this.cargando.set(false); this.error.set(e.status === 401 || e.status === 403 ? 'No se pudieron consultar tus envíos. Volvé a iniciar sesión.' : 'No se pudieron cargar tus envíos. Comprobá la conexión e intentá nuevamente.'); }
+      error: (e: HttpErrorResponse) => { this.cargando.set(false); this.error.set(e.status === 401 || e.status === 403 ? 'No se pudieron consultar tus envíos. Volvé a iniciar sesión.' : 'No se pudieron cargar tus envíos. ' + textoDeError(e)); }
     });
   }
   estadoLegible(estado: string): string { return estado.replaceAll('_', ' '); }

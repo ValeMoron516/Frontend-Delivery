@@ -14,15 +14,15 @@ describe('TarifasService', () => {
   afterEach(()=>http.verify());
   it('consulta tarifas reales de la API administrativa',()=>{
     let n=0;api.listar().subscribe(t=>n=t.length);
-    const req=http.expectOne('/api/v1/tarifas');expect(req.request.method).toBe('GET');req.flush([{id:1,...datos}]);expect(n).toBe(1);
+    const req=http.expectOne('http://localhost:8080/api/v1/tarifas');expect(req.request.method).toBe('GET');req.flush([{id:1,...datos}]);expect(n).toBe(1);
   });
   it('crea una tarifa con datos y sin distancia',()=>{
-    api.crear(datos).subscribe();const req=http.expectOne('/api/v1/tarifas');
+    api.crear(datos).subscribe();const req=http.expectOne('http://localhost:8080/api/v1/tarifas');
     expect(req.request.method).toBe('POST');expect(req.request.body).toEqual(datos);
     expect('distancia' in req.request.body).toBe(false);req.flush({id:2,...datos});
   });
   it('actualiza por ID y nunca elimina',()=>{
-    api.actualizar(7,datos).subscribe();const req=http.expectOne('/api/v1/tarifas/7');
+    api.actualizar(7,datos).subscribe();const req=http.expectOne('http://localhost:8080/api/v1/tarifas/7');
     expect(req.request.method).toBe('PUT');req.flush({id:7,...datos});
   });
 });

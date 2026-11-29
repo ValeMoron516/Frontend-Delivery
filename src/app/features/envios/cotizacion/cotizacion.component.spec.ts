@@ -10,7 +10,7 @@ describe('Etapa 2 - Cotización automática', () => {
   let pagina: CotizacionEnvioComponent;
   let http: HttpTestingController;
   const formularioValido = { invalid: false } as NgForm;
-  const api = '/api/v1';
+  const api = 'http://localhost:8080/api/v1';
   const dirA = { id: 11, usuarioId: 9, calle: 'San Martín', numero: '123', ciudad: 'Rojas', codigoPostal: '2705' };
   const dirB = { id: 12, usuarioId: 9, calle: 'Belgrano', numero: '456', ciudad: 'Rojas', codigoPostal: '2705' };
 
@@ -96,7 +96,7 @@ describe('Etapa 2 - Cotización automática', () => {
     pagina.cargarDirecciones();
     http.expectOne(`${api}/auth/me`).flush({ message: 'Proxy error' }, { status: 502, statusText: 'Bad Gateway' });
     expect(pagina.cargandoDirecciones).toBe(false);
-    expect(pagina.errorDirecciones).toContain('Spring Boot');
+    expect(pagina.errorDirecciones).toContain('No se pudo conectar con el servidor');
   });
 
   it('guarda una dirección y vuelve a cargar el listado', () => {

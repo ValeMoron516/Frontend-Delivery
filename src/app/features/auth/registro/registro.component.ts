@@ -41,11 +41,14 @@ export class RegistroClienteComponent {
     }).pipe(finalize(() => this.cargando.set(false))).subscribe({
       next: () => this.router.navigate(['/envios/cotizar']),
       error: (error: HttpErrorResponse) => {
-        this.mensajeError.set(error.status === 409
-          ? 'El correo ya está registrado o no es válido. Probá con otro.'
-          : error.status === 400
-            ? 'Revisá los campos. La contraseña debe tener al menos 8 caracteres.'
-            : `No se pudo crear la cuenta (${error.status || 'sin conexión'}). Verificá que Spring Boot esté iniciado.`);
+        const detalle = typeof error.error === 'object' && error.error !== null
+          ? (error.error.message || error.error.detail || error.error.error)
+          : typeof error.error === 'string' ? error.error : null;
+        this.mensajeError.set(
+          error.status === 0
+            ? 'No se pudo conectar con el backend en http://localhost:8080. Revisá Spring Boot y CORS.'
+            : `Registro rechazado (HTTP ${error.status}): ${detalle || error.message || 'Sin detalle del servidor'}`
+        );
       }
     });
   }

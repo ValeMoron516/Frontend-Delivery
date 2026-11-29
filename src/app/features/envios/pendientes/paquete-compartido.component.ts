@@ -1,9 +1,9 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 import { SolicitudesPendientesService, MedidasPaquete } from '../../../core/services/solicitudes-pendientes.service';
-@Component({selector:'app-paquete-compartido',standalone:true,imports:[FormsModule,RouterLink],template:`
+@Component({selector:'app-paquete-compartido',standalone:true,imports:[FormsModule],template:`
   <main class="outer"><section class="card"><span class="kicker">DELIVERYAPP · INFORMACIÓN DEL PAQUETE</span><h1>Preparar un paquete para retirar</h1>
   <p>Quien solicitó la entrega te pidió informar el peso y las medidas. No necesitás registrarte y <b>no estás aceptando ningún precio ni creando un envío</b>.</p>
   @if(error){<p class="error" role="alert">{{error}}</p>}

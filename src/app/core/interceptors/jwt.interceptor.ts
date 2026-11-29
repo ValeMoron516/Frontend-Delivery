@@ -11,6 +11,13 @@ import { HttpInterceptorFn } from '@angular/common/http';
  * Así no tenés que agregar los headers a mano en cada servicio (ProductoService, CategoriaService, etc.).
  */
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
+  // Registro y login son rutas publicas: nunca enviar JWT antiguo.
+  if (/\/api\/v1\/auth\/(registro|login)(?:[/?#]|$)/.test(req.url)) {
+    return next(req.clone({
+      headers: req.headers.delete('Authorization')
+    }));
+  }
+
   const token = localStorage.getItem('token');
 
   if (token) {
