@@ -1,3 +1,8 @@
+import { PerfilRepartidorComponent } from './features/repartidores/perfil.component';
+import { GananciasRepartidorComponent } from './features/repartidores/ganancias.component';
+import { HistorialRepartidorComponent } from './features/repartidores/historial.component';
+import { CalificacionesRepartidorComponent } from './features/repartidores/calificaciones.component';
+import { NotificacionesRepartidorComponent } from './features/repartidores/notificaciones.component';
 import { AltaRepartidorComponent } from './features/repartidores/alta-repartidor.component';
 import { AdminAltasComponent } from './features/repartidores/admin-altas.component';
 import { SolicitudesPendientesComponent } from './features/envios/pendientes/solicitudes-pendientes.component';
@@ -39,6 +44,11 @@ export const routes: Routes = [
   { path:'envios/seguimiento', component:SeguimientoEnvioComponent, canActivate:[authGuard] },
   { path:'repartidores/solicitar-alta', component:AltaRepartidorComponent, canActivate:[authGuard] },
   { path:'repartidores/aprobaciones', component:AdminAltasComponent, canActivate:[authGuard, administracionGuard] },
+  { path:'repartidores/notificaciones', component:NotificacionesRepartidorComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
+  { path:'repartidores/calificaciones', component:CalificacionesRepartidorComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
+  { path:'repartidores/historial', component:HistorialRepartidorComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
+  { path:'repartidores/ganancias', component:GananciasRepartidorComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
+  { path:'repartidores/perfil', component:PerfilRepartidorComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
   { path:'repartidores', component:RepartidoresPanelComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
   { path:'tarifas', component:TarifasPanelComponent, canActivate:[authGuard, administracionGuard] },
   { path:'**', redirectTo:'' }
