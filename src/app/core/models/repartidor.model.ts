@@ -40,6 +40,9 @@ export interface NotificacionRepartidor {
 }
 export interface NoLeidasRepartidor { repartidorId: number; noLeidas: number; }
 
+/** Una calificación se publica solo cuando está APROBADA; con comentario empieza PENDIENTE hasta que la revisa un administrador. */
+export type EstadoModeracion = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
+
 /** Calificación que un cliente le dejó al repartidor por un envío (el cliente es anónimo). */
 export interface CalificacionRecibida {
   id: number;
@@ -47,6 +50,7 @@ export interface CalificacionRecibida {
   envioId: number;
   estrellas: number;
   comentarioAnonimo: string | null;
+  estadoModeracion: EstadoModeracion;
 }
 export interface PromedioCalificaciones { repartidorId: number; promedio: number; cantidad: number; }
 

@@ -36,8 +36,9 @@
         @if (auth.modoActivo() === 'ADMIN' && auth.esAdministrador()) {
           <span class="da-nav-label">GESTIÓN</span>
           <a routerLink="/envios" routerLinkActive="active"><app-ui-icon name="package" /> Envíos</a>
-          <a routerLink="/repartidores" routerLinkActive="active"><app-ui-icon name="truck" /> Repartidores</a>
+          <a routerLink="/repartidores" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><app-ui-icon name="truck" /> Repartidores</a>
           <a routerLink="/repartidores/aprobaciones" routerLinkActive="active"><app-ui-icon name="check" /> Aprobar repartidores</a>
+          <a routerLink="/calificaciones/moderacion" routerLinkActive="active"><app-ui-icon name="shield" /> Moderar calificaciones</a>
           <a routerLink="/tarifas" routerLinkActive="active"><app-ui-icon name="tag" /> Tarifas</a>
         } @else if (auth.modoActivo() === 'REPARTIDOR' && auth.esRepartidor()) {
           <span class="da-nav-label">MI TRABAJO</span>

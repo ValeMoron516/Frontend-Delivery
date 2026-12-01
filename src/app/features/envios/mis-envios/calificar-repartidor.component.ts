@@ -18,10 +18,12 @@ import { CalificacionRecibida } from '../../../core/models/repartidor.model';
     .cr-box textarea{width:100%;box-sizing:border-box;resize:vertical;border:1px solid #bed0ee;border-radius:10px;padding:10px;font:inherit;font-size:13px;margin-bottom:10px}
     .cr-btn{font:inherit;font-size:13px;font-weight:700;color:#fff;background:#2563eb;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
     .cr-btn:disabled{opacity:.55;cursor:not-allowed}
-    .cr-ok{color:#177342;font-size:13px;font-weight:700}
     .cr-err{color:#a13f20;font-size:13px;margin-top:8px}
     .cr-done{font-size:13px;color:#4c6381}
     .cr-done .cr-stars{margin-bottom:4px}
+    .cr-estado{display:inline-block;font-size:11px;font-weight:750;padding:4px 10px;border-radius:30px;margin-top:8px;background:#fff6db;color:#94620e}
+    .cr-estado.aprobada{background:#e6f8ee;color:#177342}
+    .cr-estado.rechazada{background:#fdecec;color:#a02a2a}
   `],
   template: `
   <div class="cr-box" *ngIf="!cargando">
@@ -32,11 +34,14 @@ import { CalificacionRecibida } from '../../../core/models/repartidor.model';
           <span class="cr-star" [class.on]="i <= existente.estrellas" *ngFor="let i of [1,2,3,4,5]">★</span>
         </div>
         <span *ngIf="existente.comentarioAnonimo">“{{ existente.comentarioAnonimo }}”</span>
+        <div>
+          <span class="cr-estado" [class.aprobada]="existente.estadoModeracion === 'APROBADA'" [class.rechazada]="existente.estadoModeracion === 'RECHAZADA'">{{ textoEstado(existente) }}</span>
+        </div>
       </div>
     </ng-container>
     <ng-template #formulario>
       <h3>Calificá al repartidor</h3>
-      <p>Tu opinión es anónima: el repartidor ve las estrellas y el comentario, no tu nombre.</p>
+      <p>Tu opinión es anónima: el repartidor ve las estrellas y el comentario, no tu nombre. Si escribís un comentario, un administrador lo revisa antes de publicarlo.</p>
       <div class="cr-stars" role="radiogroup" aria-label="Estrellas">
         <button type="button" class="cr-star" *ngFor="let i of [1,2,3,4,5]" [class.on]="i <= estrellas"
           [disabled]="enviando" (click)="estrellas = i" [attr.aria-label]="i + (i === 1 ? ' estrella' : ' estrellas')">★</button>
@@ -64,6 +69,12 @@ export class CalificarRepartidorComponent implements OnInit {
       next: c => { this.existente = c; this.cargando = false; this.cd.markForCheck(); },
       error: () => { this.existente = null; this.cargando = false; this.cd.markForCheck(); }
     });
+  }
+
+  textoEstado(c: CalificacionRecibida): string {
+    if (c.estadoModeracion === 'PENDIENTE') return 'En revisión: todavía no se muestra al repartidor';
+    if (c.estadoModeracion === 'RECHAZADA') return 'No aprobada por la administración';
+    return 'Aprobada y publicada';
   }
 
   enviar(): void {

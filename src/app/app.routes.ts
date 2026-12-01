@@ -1,3 +1,4 @@
+import { ModeracionCalificacionesComponent } from './features/repartidores/moderacion-calificaciones.component';
 import { PerfilRepartidorComponent } from './features/repartidores/perfil.component';
 import { GananciasRepartidorComponent } from './features/repartidores/ganancias.component';
 import { HistorialRepartidorComponent } from './features/repartidores/historial.component';
@@ -50,6 +51,7 @@ export const routes: Routes = [
   { path:'repartidores/ganancias', component:GananciasRepartidorComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
   { path:'repartidores/perfil', component:PerfilRepartidorComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
   { path:'repartidores', component:RepartidoresPanelComponent, canActivate:[authGuard, gestionRepartidoresGuard] },
+  { path:'calificaciones/moderacion', component:ModeracionCalificacionesComponent, canActivate:[authGuard, administracionGuard] },
   { path:'tarifas', component:TarifasPanelComponent, canActivate:[authGuard, administracionGuard] },
   { path:'**', redirectTo:'' }
 ];

@@ -2,7 +2,7 @@ import { timeout } from 'rxjs';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { CalificacionRecibida, DireccionesRepartidor, EnvioHistorial, EnvioRepartidor, NoLeidasRepartidor, NotificacionRepartidor, OfertaRepartidor, PaginaGanancias, PromedioCalificaciones, RepartidorPerfil, SesionRepartidor, SolicitudRepartidor } from '../models/repartidor.model';
+import { CalificacionRecibida, DireccionesRepartidor, EnvioHistorial, EnvioRepartidor, EstadoModeracion, NoLeidasRepartidor, NotificacionRepartidor, OfertaRepartidor, PaginaGanancias, PromedioCalificaciones, RepartidorPerfil, SesionRepartidor, SolicitudRepartidor } from '../models/repartidor.model';
 
 /** Peticiones JWT; Angular no decide quién puede recibir ni cuánto cuesta un envío. */
 @Injectable({ providedIn: 'root' })
@@ -49,6 +49,12 @@ export class RepartidoresService {
   calificar(repartidorId: number, envioId: number, estrellas: number, comentarioAnonimo: string) {
     return this.http.post<CalificacionRecibida>(`${this.base}/calificaciones`, { repartidorId, envioId, estrellas, comentarioAnonimo: comentarioAnonimo || null });
   }
+  /** Solo administración: cola de moderación de calificaciones, por estado. */
+  calificacionesPorEstado(estado: EstadoModeracion) {
+    return this.http.get<CalificacionRecibida[]>(`${this.base}/calificaciones/moderacion`, { params: { estado } });
+  }
+  aprobarCalificacion(id: number) { return this.http.patch<CalificacionRecibida>(`${this.base}/calificaciones/${id}/aprobar`, {}); }
+  rechazarCalificacion(id: number) { return this.http.patch<CalificacionRecibida>(`${this.base}/calificaciones/${id}/rechazar`, {}); }
   avanzar(idEnvio: number, estado: 'EN_ORIGEN'|'EN_CAMINO') {
     return this.http.patch<EnvioRepartidor>(`${this.base}/envios/${idEnvio}/estado`, { estado });
   }

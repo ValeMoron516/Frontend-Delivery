@@ -68,7 +68,7 @@ describe('Repartidores - notificaciones, calificaciones e historial (sin red rea
     api.calificacionDeEnvio(15).subscribe();
     const r = http.expectOne(`${base}/envios/15/calificacion`);
     expect(r.request.method).toBe('GET');
-    r.flush({ id: 1, repartidorId: 7, envioId: 15, estrellas: 5, comentarioAnonimo: null });
+    r.flush({ id: 1, repartidorId: 7, envioId: 15, estrellas: 5, comentarioAnonimo: null, estadoModeracion: 'APROBADA' });
   });
 
   it('envía la calificación con estrellas y comentario; sin comentario manda null', () => {
@@ -76,11 +76,11 @@ describe('Repartidores - notificaciones, calificaciones e historial (sin red rea
     const a = http.expectOne(`${base}/calificaciones`);
     expect(a.request.method).toBe('POST');
     expect(a.request.body).toEqual({ repartidorId: 7, envioId: 15, estrellas: 4, comentarioAnonimo: 'Muy amable' });
-    a.flush({ id: 1, repartidorId: 7, envioId: 15, estrellas: 4, comentarioAnonimo: 'Muy amable' });
+    a.flush({ id: 1, repartidorId: 7, envioId: 15, estrellas: 4, comentarioAnonimo: 'Muy amable', estadoModeracion: 'PENDIENTE' });
     api.calificar(7, 16, 5, '').subscribe();
     const b = http.expectOne(`${base}/calificaciones`);
     expect(b.request.body.comentarioAnonimo).toBeNull();
-    b.flush({ id: 2, repartidorId: 7, envioId: 16, estrellas: 5, comentarioAnonimo: null });
+    b.flush({ id: 2, repartidorId: 7, envioId: 16, estrellas: 5, comentarioAnonimo: null, estadoModeracion: 'APROBADA' });
   });
 
   it('guarda el perfil con PUT reenviando disponibilidad y vehículo sin cambios', () => {
@@ -98,5 +98,29 @@ describe('Repartidores - notificaciones, calificaciones e historial (sin red rea
     expect(r.request.params.get('page')).toBe('2');
     expect(r.request.params.get('limit')).toBe('10');
     r.flush({ data: [], meta: { totalItems: 0, itemCount: 0, itemsPerPage: 10, totalPages: 0, currentPage: 2 } });
+  });
+
+  it('la cola de moderación pide las calificaciones por estado', () => {
+    api.calificacionesPorEstado('PENDIENTE').subscribe();
+    const r = http.expectOne(x => x.url === `${base}/calificaciones/moderacion`);
+    expect(r.request.method).toBe('GET');
+    expect(r.request.params.get('estado')).toBe('PENDIENTE');
+    r.flush([]);
+  });
+
+  it('aprobar una calificación usa PATCH sobre esa calificación', () => {
+    api.aprobarCalificacion(12).subscribe();
+    const r = http.expectOne(`${base}/calificaciones/12/aprobar`);
+    expect(r.request.method).toBe('PATCH');
+    expect(r.request.body).toEqual({});
+    r.flush({ id: 12, estadoModeracion: 'APROBADA' });
+  });
+
+  it('rechazar una calificación usa PATCH sobre esa calificación', () => {
+    api.rechazarCalificacion(12).subscribe();
+    const r = http.expectOne(`${base}/calificaciones/12/rechazar`);
+    expect(r.request.method).toBe('PATCH');
+    expect(r.request.body).toEqual({});
+    r.flush({ id: 12, estadoModeracion: 'RECHAZADA' });
   });
 });
