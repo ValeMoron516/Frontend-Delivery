@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin, of, switchMap, interval, Subscription } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RepartidoresService } from '../../core/services/repartidores.service';
+import { VehiculoCatalogo, VehiculosService } from '../../core/services/vehiculos.service';
 import { DireccionOperativa, DireccionesRepartidor, EnvioRepartidor, GananciaRepartidor, OfertaRepartidor, RepartidorPerfil, SesionRepartidor } from '../../core/models/repartidor.model';
 
 @Component({
@@ -13,6 +14,7 @@ import { DireccionOperativa, DireccionesRepartidor, EnvioRepartidor, GananciaRep
 })
 export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   private readonly api = inject(RepartidoresService);
+  private readonly vehiculosApi = inject(VehiculosService);
   private readonly cd = inject(ChangeDetectorRef);
   sesion: SesionRepartidor | null = null;
   perfil: RepartidorPerfil | null = null;
@@ -29,9 +31,23 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   nombreReceptor: Record<number, string> = {};
   observaciones: Record<number, string> = {};
   vehiculoId: number | null = null;
+  vehiculos: VehiculoCatalogo[] = [];
+  errorVehiculos = '';
+  cargandoVehiculos = true;
   esRepartidor = false;
   private latido?: Subscription;
-  ngOnInit(): void { this.cargar(); }
+  ngOnInit(): void { this.cargar(); this.cargarVehiculos(); }
+  cargarVehiculos(): void {
+    this.cargandoVehiculos = true; this.errorVehiculos = '';
+    this.vehiculosApi.listar().subscribe({
+      next: r => { this.vehiculos = r.data ?? []; this.cargandoVehiculos = false; this.actualizar(); },
+      error: e => { this.cargandoVehiculos = false; this.errorVehiculos = this.errorTexto(e); this.actualizar(); }
+    });
+  }
+  nombreVehiculo(id: number | null): string {
+    if (!id) return 'Sin vehículo';
+    return this.vehiculos.find(v => v.idVehiculo === id)?.tipo ?? 'Vehículo #' + id;
+  }
   ngOnDestroy(): void {
     this.latido?.unsubscribe();
     if (this.sesion && this.esRepartidor) this.api.salir(this.sesion.usuarioId).subscribe({ error: () => {} });
@@ -122,8 +138,8 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   }
   cambiarVehiculo(): void {
     const id = this.vehiculoId;
-    if (!this.perfil || !id || id < 1 || this.ocupada) return;
-    this.ejecutar(() => this.api.vehiculoActivo(this.perfil!.idRepartidor, id), p => { this.perfil = p; });
+    if (!this.perfil || this.perfil.ocupado || !id || id < 1 || this.ocupada || !this.vehiculos.some(v => v.idVehiculo === id)) return;
+    this.ejecutar(() => this.api.vehiculoActivo(this.perfil!.idRepartidor, id), p => { this.perfil = p; this.vehiculoId = p.vehiculoActId; });
   }
   aceptar(oferta: OfertaRepartidor): void {
     if (this.ocupada || !confirm(`¿Aceptar el envío #${oferta.idEnvio}? Esta acción asignará un envío real a tu cuenta.`)) return;

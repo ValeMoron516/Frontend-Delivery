@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { RepartidoresPanelComponent } from './repartidores-panel.component';
 import { RepartidoresService } from '../../core/services/repartidores.service';
+import { VehiculosService } from '../../core/services/vehiculos.service';
 
 /** Todas las respuestas son simuladas; estas pruebas NO escriben en Aiven. */
 describe('Repartidores - panel y operaciones', () => {
@@ -37,7 +38,10 @@ describe('Repartidores - panel y operaciones', () => {
       direccionesEnvio: vi.fn().mockReturnValue(of({ origen: { calle: 'San Martin', numero: '10', ciudad: 'Rojas', codigoPostal: '2705', indicacionesExtra: null }, destino: { calle: 'Belgrano', numero: '22', ciudad: 'Rojas', codigoPostal: '2705', indicacionesExtra: null } })),
       confirmarEntrega: vi.fn().mockReturnValue(of({ ...envio, estado: 'ENTREGADO' }))
     };
-    TestBed.configureTestingModule({ providers: [{ provide: RepartidoresService, useValue: api }] });
+    TestBed.configureTestingModule({ providers: [
+      { provide: RepartidoresService, useValue: api },
+      { provide: VehiculosService, useValue: { listar: () => of({ data: [{ idVehiculo: 3, tipo: 'BICICLETA', descripcion: 'Ligera' }, { idVehiculo: 4, tipo: 'MOTO', descripcion: 'Moto' }], meta: { totalPages: 1 } }) } }
+    ] });
     pagina = TestBed.createComponent(RepartidoresPanelComponent).componentInstance;
   });
 

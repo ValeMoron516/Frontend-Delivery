@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RepartidoresService } from '../../core/services/repartidores.service';
 import { RepartidorPerfil } from '../../core/models/repartidor.model';
+import { VehiculoCatalogo, VehiculosService } from '../../core/services/vehiculos.service';
+import { textoDeError } from '../../core/utils/mensaje-error';
 
 @Component({
   selector: 'app-perfil-repartidor', standalone: true, imports: [CommonModule, FormsModule],
@@ -23,7 +25,7 @@ import { RepartidorPerfil } from '../../core/models/repartidor.model';
     .pf-datos strong{font-size:15px;color:#15365f}
     .pf-nota{font-size:12px;color:#667892;line-height:1.6;margin:14px 0 0}
     .pf-card label{display:block;font-size:12px;font-weight:750;color:#183660;margin-bottom:6px}
-    .pf-card input{width:100%;box-sizing:border-box;border:1px solid #bed0ee;border-radius:10px;padding:11px 12px;font:inherit;font-size:13px;margin-bottom:12px}
+    .pf-card input,.pf-card select{width:100%;box-sizing:border-box;border:1px solid #bed0ee;border-radius:10px;padding:11px 12px;font:inherit;font-size:13px;margin-bottom:12px;background:#fff}
     .pf-btn{font:inherit;font-size:13px;font-weight:700;color:#fff;background:#1d65db;border:0;border-radius:10px;padding:11px 18px;cursor:pointer}
     .pf-btn:disabled{opacity:.55;cursor:not-allowed}
     .pf-ghost{font:inherit;font-size:13px;font-weight:700;color:#1859ba;background:#f2f7ff;border:1px solid #c9dafa;border-radius:10px;padding:10px 16px;cursor:pointer;margin-left:8px}
@@ -47,10 +49,24 @@ import { RepartidorPerfil } from '../../core/models/repartidor.model';
         <div class="pf-datos">
           <div><small>Calificación promedio</small><strong>{{ p.calificacionPromedio | number:'1.1-2' }} ★</strong></div>
           <div><small>Saldo acumulado</small><strong>{{ p.saldoAcumulado | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong></div>
-          <div><small>Vehículo activo</small><strong>{{ p.vehiculoActId ? 'Vehículo #' + p.vehiculoActId : 'Sin vehículo' }}</strong></div>
+          <div><small>Vehículo activo</small><strong>{{ nombreVehiculo(p.vehiculoActId) }}</strong></div>
           <div><small>Estado ahora</small><strong>{{ p.ocupado ? 'Ocupado con un envío' : (p.puedeRecibirEnvios ? 'Puede recibir envíos' : 'No disponible') }}</strong></div>
         </div>
+        <p class="pf-err" *ngIf="p.suspendido" role="alert">Tu cuenta de repartidor está suspendida por administración. Motivo: {{ p.motivoSuspension || 'Consultá a administración' }}. Podés seguir usando tu cuenta como cliente.</p>
         <p class="pf-nota">Tu disponibilidad la calcula el sistema solo: estás disponible cuando tenés abierto el panel de repartidor, tenés un vehículo asignado y no estás con un envío en curso.</p>
+      </article>
+      <article class="pf-card">
+        <h2>Mi vehículo</h2>
+        <p class="pf-nota">Elegí uno de los tipos registrados por administración. No podés cambiarlo durante un envío en curso.</p>
+        <p *ngIf="errorVehiculos" class="pf-err" role="alert">{{errorVehiculos}}</p>
+        <p *ngIf="cargandoVehiculos" class="pf-nota">Cargando vehículos disponibles…</p>
+        <label for="pf-vehiculo">Tipo de vehículo</label>
+        <select id="pf-vehiculo" name="vehiculo" [(ngModel)]="vehiculoSeleccionado" [disabled]="cargandoVehiculos || guardandoVehiculo || p.ocupado || !vehiculos.length">
+          <option [ngValue]="null">Seleccioná un vehículo</option>
+          <option *ngFor="let v of vehiculos" [ngValue]="v.idVehiculo">{{v.tipo}} — {{v.descripcion}}</option>
+        </select>
+        <button type="button" class="pf-btn" [disabled]="guardandoVehiculo || p.ocupado || !vehiculoSeleccionado || vehiculoSeleccionado === p.vehiculoActId" (click)="guardarVehiculo(p)">{{guardandoVehiculo ? 'Guardando…' : 'Asignar vehículo'}}</button>
+        <p *ngIf="!cargandoVehiculos && !vehiculos.length && !errorVehiculos" class="pf-nota">Todavía no hay vehículos registrados. Pedile a un administrador que los cargue desde el menú Vehículos.</p>
       </article>
       <article class="pf-card">
         <h2>Cambiar foto de perfil</h2>
@@ -64,8 +80,14 @@ import { RepartidorPerfil } from '../../core/models/repartidor.model';
 })
 export class PerfilRepartidorComponent implements OnInit {
   private readonly api = inject(RepartidoresService);
+  private readonly vehiculosApi = inject(VehiculosService);
   private readonly cd = inject(ChangeDetectorRef);
   perfil: RepartidorPerfil | null = null;
+  vehiculos: VehiculoCatalogo[] = [];
+  vehiculoSeleccionado: number | null = null;
+  cargandoVehiculos = true;
+  guardandoVehiculo = false;
+  errorVehiculos = '';
   fotoNueva = '';
   cargando = true;
   guardando = false;
@@ -73,7 +95,29 @@ export class PerfilRepartidorComponent implements OnInit {
   mensaje = '';
   private id = 0;
 
-  ngOnInit(): void { this.cargar(); }
+  ngOnInit(): void { this.cargar(); this.cargarVehiculos(); }
+
+  nombreVehiculo(id: number | null): string {
+    if (!id) return 'Sin vehículo';
+    const v = this.vehiculos.find(x => x.idVehiculo === id);
+    return v ? v.tipo : 'Vehículo #' + id;
+  }
+  cargarVehiculos(): void {
+    this.cargandoVehiculos = true; this.errorVehiculos = '';
+    this.vehiculosApi.listar().subscribe({
+      next: r => { this.vehiculos = r.data ?? []; this.cargandoVehiculos = false; this.cd.markForCheck(); },
+      error: e => { this.cargandoVehiculos = false; this.errorVehiculos = 'No se pudo cargar el catálogo de vehículos. ' + textoDeError(e); this.cd.markForCheck(); }
+    });
+  }
+  guardarVehiculo(p: RepartidorPerfil): void {
+    const id = this.vehiculoSeleccionado;
+    if (!id || p.ocupado || this.guardandoVehiculo || !this.vehiculos.some(v => v.idVehiculo === id)) return;
+    this.guardandoVehiculo = true; this.errorVehiculos = ''; this.mensaje = '';
+    this.api.vehiculoActivo(this.id, id).subscribe({
+      next: actualizado => { this.perfil = actualizado; this.vehiculoSeleccionado = actualizado.vehiculoActId; this.guardandoVehiculo = false; this.mensaje = 'Vehículo asignado correctamente.'; this.cd.markForCheck(); },
+      error: e => { this.guardandoVehiculo = false; this.errorVehiculos = 'No se pudo asignar el vehículo. ' + textoDeError(e); this.cd.markForCheck(); }
+    });
+  }
 
   fotoValida(url: string): boolean { return /^https?:\/\//i.test(url.trim()); }
   puedeGuardar(p: RepartidorPerfil): boolean {
@@ -87,7 +131,7 @@ export class PerfilRepartidorComponent implements OnInit {
       next: s => {
         this.id = s.usuarioId;
         this.api.perfil(s.usuarioId).subscribe({
-          next: p => { this.perfil = p; this.fotoNueva = p.fotoUrl ?? ''; this.cargando = false; this.cd.markForCheck(); },
+          next: p => { this.perfil = p; this.vehiculoSeleccionado = p.vehiculoActId; this.fotoNueva = p.fotoUrl ?? ''; this.cargando = false; this.cd.markForCheck(); },
           error: e => this.fallar(e, 'No pudimos cargar tu perfil.')
         });
       },

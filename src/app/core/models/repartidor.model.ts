@@ -4,6 +4,7 @@ export interface RepartidorPerfil {
   idRepartidor: number; fotoUrl: string | null; disponible: number;
   saldoAcumulado: number; calificacionPromedio: number; vehiculoActId: number | null;
   ocupado: boolean; puedeRecibirEnvios: boolean;
+  suspendido: boolean; motivoSuspension: string | null; fechaSuspension: string | null;
 }
 export interface DireccionOperativa { calle: string; numero: string; ciudad: string; codigoPostal: string; indicacionesExtra: string | null; }
 export interface DireccionesRepartidor { origen: DireccionOperativa | null; destino: DireccionOperativa | null; }
@@ -40,6 +41,8 @@ export interface NotificacionRepartidor {
 }
 export interface NoLeidasRepartidor { repartidorId: number; noLeidas: number; }
 
+export type EstadoModeracion = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
+
 /** Calificación que un cliente le dejó al repartidor por un envío (el cliente es anónimo). */
 export interface CalificacionRecibida {
   id: number;
@@ -47,6 +50,7 @@ export interface CalificacionRecibida {
   envioId: number;
   estrellas: number;
   comentarioAnonimo: string | null;
+  estadoModeracion: EstadoModeracion;
 }
 export interface PromedioCalificaciones { repartidorId: number; promedio: number; cantidad: number; }
 

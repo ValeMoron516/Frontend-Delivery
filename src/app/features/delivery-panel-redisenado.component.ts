@@ -18,8 +18,10 @@ import { UiIconComponent } from '../shared/ui-icon.component';
         <p>Entrá al módulo correspondiente. Los datos y permisos los valida el servidor.</p></div>
       <section class="dv-actions-grid" aria-label="Módulos de administración">
         <a routerLink="/envios" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="package" /></span><strong>Envíos</strong><span>Consultá solicitudes y etapas.</span><small>ABRIR MÓDULO →</small></a>
-        <a routerLink="/repartidores" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="truck" /></span><strong>Repartidores</strong><span>Perfiles, vehículos y asignaciones.</span><small>ABRIR MÓDULO →</small></a>
+        <a routerLink="/vehiculos" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="truck" /></span><strong>Vehículos</strong><span>Administrá los tipos de vehículos para repartos.</span><small>GESTIONAR VEHÍCULOS →</small></a>
         <a routerLink="/repartidores/aprobaciones" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="check" /></span><strong>Aprobaciones</strong><span>Revisá las solicitudes de alta.</span><small>REVISAR SOLICITUDES →</small></a>
+        <a routerLink="/repartidores/bajas" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="truck" /></span><strong>Baja de repartidores</strong><span>Suspendé o rehabilitá cuentas sin perder el historial.</span><small>GESTIONAR REPARTIDORES →</small></a>
+        <a routerLink="/calificaciones/moderacion" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="shield" /></span><strong>Moderación</strong><span>Aprobá o rechazá comentarios.</span><small>REVISAR CALIFICACIONES →</small></a>
         <a routerLink="/tarifas" class="dv-action-card"><span class="dv-action-icon"><app-ui-icon name="tag" /></span><strong>Tarifas</strong><span>Base, peso, volumen y vehículo.</span><small>VER TARIFAS →</small></a>
       </section>
     } @else if (auth.modoActivo() === 'REPARTIDOR' && auth.esRepartidor()) {

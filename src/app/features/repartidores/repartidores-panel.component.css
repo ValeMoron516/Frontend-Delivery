@@ -10,3 +10,6 @@
  .rp-shipment{min-width:0;overflow-wrap:anywhere}
  .rp-shipment>div{max-width:100%}
 }
+
+.rp-page select{padding:12px;border:1px solid #cbd8e9;border-radius:10px;min-width:195px;max-width:100%;background:#fff;font:inherit;color:#122747}
+@media(max-width:600px){.rp-page select{width:100%;min-width:0;box-sizing:border-box}}
