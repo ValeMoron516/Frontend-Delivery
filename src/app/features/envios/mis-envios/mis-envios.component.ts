@@ -5,11 +5,12 @@ import { RouterLink } from '@angular/router';
 import { Envio } from '../../../core/models/envio.model';
 import { EnvioService } from '../../../core/services/envio.service';
 import { textoDeError } from '../../../core/utils/mensaje-error';
+import { CalificarRepartidorComponent } from './calificar-repartidor.component';
 
 @Component({
   selector: 'app-mis-envios',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink, CalificarRepartidorComponent],
   template: `
     <section class="da-list-page">
       <div class="da-list-header">
@@ -35,6 +36,9 @@ import { textoDeError } from '../../../core/utils/mensaje-error';
                 <div><small>Repartidor</small><strong>{{ envio.repartidorId ? 'Asignado' : 'Pendiente de asignación' }}</strong></div>
               </div>
               <a class="da-list-primary" [routerLink]="['/envios/seguimiento']" [queryParams]="{id:envio.idEnvio}">Ver seguimiento y etapas →</a>
+              @if (envio.estado === 'ENTREGADO' && envio.repartidorId) {
+                <app-calificar-repartidor [envioId]="envio.idEnvio" [repartidorId]="envio.repartidorId" />
+              }
             </article>
           }
         </div>
