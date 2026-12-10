@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { catchError, forkJoin, of, timeout } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RepartidoresService } from '../../core/services/repartidores.service';
-import { RepartidorPerfil } from '../../core/models/repartidor.model';
+import { PromedioCalificaciones, RepartidorPerfil } from '../../core/models/repartidor.model';
 import { VehiculoCatalogo, VehiculosService } from '../../core/services/vehiculos.service';
 import { textoDeError } from '../../core/utils/mensaje-error';
 
@@ -35,7 +36,7 @@ import { textoDeError } from '../../core/utils/mensaje-error';
   template: `
   <section class="pf-page">
     <header class="pf-head"><span class="pf-eyebrow">DELIVERYAPP · REPARTIDORES</span><h1>Mi perfil</h1>
-      <p>Tus datos de repartidor y tu foto.</p></header>
+      <p>Configurá tu vehículo y tus datos.</p></header>
     <p class="pf-err" *ngIf="error" role="alert">{{ error }}</p>
     <p class="pf-ok" *ngIf="mensaje" role="status">{{ mensaje }}</p>
     <p class="pf-card" *ngIf="cargando">Cargando tu perfil…</p>
@@ -47,17 +48,17 @@ import { textoDeError } from '../../core/utils/mensaje-error';
           <div><h2>Repartidor #{{ p.idRepartidor }}</h2></div>
         </div>
         <div class="pf-datos">
-          <div><small>Calificación promedio</small><strong>{{ p.calificacionPromedio | number:'1.1-2' }} ★</strong></div>
-          <div><small>Saldo acumulado</small><strong>{{ p.saldoAcumulado | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong></div>
+          <div><small>Calificación promedio</small><strong>{{ promedioAprobado ? (calificacionTexto(promedioAprobado.promedio) + ' ★') : 'Sin datos' }}</strong></div>
+          <div><small>Saldo acumulado</small><strong>{{ dinero(p.saldoAcumulado) }}</strong></div>
           <div><small>Vehículo activo</small><strong>{{ nombreVehiculo(p.vehiculoActId) }}</strong></div>
-          <div><small>Estado ahora</small><strong>{{ p.ocupado ? 'Ocupado con un envío' : (p.puedeRecibirEnvios ? 'Puede recibir envíos' : 'No disponible') }}</strong></div>
+          <div><small>Estado ahora</small><strong>{{ p.ocupado ? 'Ocupado con un envío' : (p.puedeRecibirEnvios ? 'Disponible' : 'Fuera de línea') }}</strong></div>
         </div>
         <p class="pf-err" *ngIf="p.suspendido" role="alert">Tu cuenta de repartidor está suspendida por administración. Motivo: {{ p.motivoSuspension || 'Consultá a administración' }}. Podés seguir usando tu cuenta como cliente.</p>
-        <p class="pf-nota">Tu disponibilidad la calcula el sistema solo: estás disponible cuando tenés abierto el panel de repartidor, tenés un vehículo asignado y no estás con un envío en curso.</p>
+        <p class="pf-nota">Tu disponibilidad se actualiza al abrir «Entregas y ofertas».</p>
       </article>
       <article class="pf-card">
         <h2>Mi vehículo</h2>
-        <p class="pf-nota">Elegí uno de los tipos registrados por administración. No podés cambiarlo durante un envío en curso.</p>
+        <p class="pf-nota">Elegí tu vehículo para recibir ofertas compatibles.</p>
         <p *ngIf="errorVehiculos" class="pf-err" role="alert">{{errorVehiculos}}</p>
         <p *ngIf="cargandoVehiculos" class="pf-nota">Cargando vehículos disponibles…</p>
         <label for="pf-vehiculo">Tipo de vehículo</label>
@@ -83,6 +84,7 @@ export class PerfilRepartidorComponent implements OnInit {
   private readonly vehiculosApi = inject(VehiculosService);
   private readonly cd = inject(ChangeDetectorRef);
   perfil: RepartidorPerfil | null = null;
+  promedioAprobado: PromedioCalificaciones | null = null;
   vehiculos: VehiculoCatalogo[] = [];
   vehiculoSeleccionado: number | null = null;
   cargandoVehiculos = true;
@@ -96,6 +98,11 @@ export class PerfilRepartidorComponent implements OnInit {
   private id = 0;
 
   ngOnInit(): void { this.cargar(); this.cargarVehiculos(); }
+
+  calificacionTexto(promedio: number): string { return new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(promedio); }
+  dinero(monto: number | null | undefined): string {
+    return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(monto ?? 0);
+  }
 
   nombreVehiculo(id: number | null): string {
     if (!id) return 'Sin vehículo';
@@ -130,8 +137,11 @@ export class PerfilRepartidorComponent implements OnInit {
     this.api.sesion().subscribe({
       next: s => {
         this.id = s.usuarioId;
-        this.api.perfil(s.usuarioId).subscribe({
-          next: p => { this.perfil = p; this.vehiculoSeleccionado = p.vehiculoActId; this.fotoNueva = p.fotoUrl ?? ''; this.cargando = false; this.cd.markForCheck(); },
+        forkJoin({
+          perfil: this.api.perfil(s.usuarioId),
+          promedio: this.api.promedioCalificaciones(s.usuarioId).pipe(timeout(6000), catchError(() => of(null)))
+        }).subscribe({
+          next: ({perfil: p, promedio}) => { this.perfil = p; this.promedioAprobado = promedio; this.vehiculoSeleccionado = p.vehiculoActId; this.fotoNueva = p.fotoUrl ?? ''; this.cargando = false; this.cd.markForCheck(); },
           error: e => this.fallar(e, 'No pudimos cargar tu perfil.')
         });
       },

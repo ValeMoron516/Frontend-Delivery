@@ -13,15 +13,13 @@ import { textoDeError } from '../../core/utils/mensaje-error';
  <section class="approval-page">
    <header class="approval-heading">
      <div><span class="approval-eyebrow">DELIVERYAPP · ADMINISTRACIÓN</span><h1>Solicitudes de repartidores</h1>
-       <p>Revisá quién quiere trabajar como repartidor. Cada decisión se guarda en el servidor.</p></div>
+       <p>Aprobá o rechazá las solicitudes pendientes.</p></div>
      <button type="button" class="approval-button outline" [disabled]="cargando" (click)="cargar()">{{cargando?'Actualizando…':'Actualizar lista'}}</button>
    </header>
-   <div class="approval-info"><strong>Proceso de habilitación</strong><div class="approval-steps">
-     <span><b>01</b> Cliente solicita</span><span><b>02</b> Administración decide</span><span><b>03</b> Repartidor configura su vehículo</span>
-   </div></div>
+
    <p class="approval-message" [class.failure]="error" role="status" *ngIf="mensaje">{{mensaje}}</p>
    <section class="approval-list">
-     <div class="approval-section-header"><div><h2>Pendientes de revisión</h2><p>Solamente solicitudes que aún pueden aprobarse o rechazarse.</p></div><span class="approval-count">{{pendientes.length}} pendientes</span></div>
+     <div class="approval-section-header"><div><h2>Pendientes de revisión</h2></div><span class="approval-count">{{pendientes.length}} pendientes</span></div>
      <p class="approval-empty" *ngIf="!cargando && pendientes.length===0">No hay solicitudes pendientes.</p>
      <article class="approval-person" *ngFor="let s of pendientes; trackBy: identificar">
        <span class="approval-avatar">{{s.nombre.charAt(0).toUpperCase()}}</span>
@@ -42,9 +40,9 @@ import { textoDeError } from '../../core/utils/mensaje-error';
      </article>
    </section>
    <section class="approval-list">
-     <div class="approval-section-header"><div><h2>Solicitudes resueltas</h2><p>Historial de decisiones. No se pueden volver a modificar desde esta pantalla.</p></div><span class="approval-count">{{resueltas.length}}</span></div>
+     <div class="approval-section-header"><div><h2>Solicitudes resueltas</h2></div><button type="button" class="approval-button outline" (click)="mostrarResueltas = !mostrarResueltas" [attr.aria-expanded]="mostrarResueltas">{{ mostrarResueltas ? 'Ocultar historial' : 'Ver historial (' + resueltas.length + ')' }}</button></div>
      <p class="approval-empty" *ngIf="!cargando && resueltas.length===0">Todavía no hay decisiones registradas.</p>
-     <article class="approval-person" *ngFor="let s of resueltas; trackBy: identificar">
+     <article class="approval-person" *ngFor="let s of (mostrarResueltas ? resueltas : []); trackBy: identificar">
        <span class="approval-avatar">{{s.nombre.charAt(0).toUpperCase()}}</span>
        <div class="approval-person-data"><h3>{{s.nombre}}</h3><p>{{s.email}} · Usuario #{{s.usuarioId}}</p>
          <span class="approval-state" [class.approved]="s.estado==='APROBADA'">{{s.estado==='APROBADA'?'Aprobado':'Rechazado'}}</span>
@@ -52,7 +50,7 @@ import { textoDeError } from '../../core/utils/mensaje-error';
        </div>
      </article>
    </section>
-   <section class="approval-list approval-incidents"><div class="approval-section-header"><div><h2>Incidencias de envíos</h2><p>Operaciones separadas de las solicitudes de repartidores.</p></div><span class="approval-count">{{incidencias.length}}</span></div>
+   <section class="approval-list approval-incidents" *ngIf="incidencias.length"><div class="approval-section-header"><div><h2>Incidencias de envíos</h2></div><span class="approval-count">{{incidencias.length}}</span></div>
      <p class="approval-empty" *ngIf="!incidencias.length">No hay incidencias para resolver.</p>
      <article class="approval-person" *ngFor="let e of incidencias"><div class="approval-person-data"><h3>Envío #{{e.idEnvio}}</h3><p>Repartidor #{{e.repartidorId}}</p></div><div class="approval-person-actions">
        <button class="approval-button" (click)="resolver(e.idEnvio,false)">Autorizar continuar</button>
@@ -65,7 +63,7 @@ export class AdminAltasComponent implements OnInit {
  private http=inject(HttpClient);
  private base=environment.apiUrl+'/api/v1';
  solicitudes:SolicitudRepartidor[]=[]; incidencias:EnvioRepartidor[]=[];
- mensaje=''; error=false; cargando=false; procesando:number|null=null; rechazando:number|null=null; motivo='';
+ mensaje=''; error=false; cargando=false; procesando:number|null=null; rechazando:number|null=null; motivo=''; mostrarResueltas=false;
  get pendientes(){return this.solicitudes.filter(s=>s.estado==='PENDIENTE');}
  get resueltas(){return this.solicitudes.filter(s=>s.estado!=='PENDIENTE');}
  identificar(_i:number,s:SolicitudRepartidor){return s.usuarioId;}

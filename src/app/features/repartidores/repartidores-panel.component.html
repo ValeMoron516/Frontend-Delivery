@@ -1,9 +1,11 @@
 <section class="rp-page">
   <header class="rp-heading">
-    <p class="rp-overline">DELIVERYAPP · REPARTIDORES</p>
-    <h1>Mi actividad de repartidor</h1>
-    <p>Consultá tus ofertas, entregas y ganancias. La disponibilidad se determina automáticamente. Seguimiento por etapas, sin GPS.</p>
-    <button type="button" class="rp-ghost" (click)="cargar()" [disabled]="cargando || ocupada">Actualizar datos</button>
+    <div>
+      <p class="rp-overline">MI ACTIVIDAD</p>
+      <h1>Entregas y ofertas</h1>
+      <p>Ofertas disponibles y entregas en curso.</p>
+    </div>
+    <button type="button" class="rp-ghost" (click)="cargar()" [disabled]="cargando || ocupada">Actualizar</button>
   </header>
   <p class="rp-warning" *ngIf="cargando">Consultando tu perfil y tus operaciones…</p>
   <p class="rp-error" *ngIf="error" role="alert">{{ error }}</p>
@@ -13,27 +15,25 @@
       <article class="rp-card">
         <p class="rp-overline">MI PERFIL</p>
         <h2>Repartidor #{{p.idRepartidor}}</h2>
-        <p><strong>Estado:</strong> {{p.suspendido ? 'Suspendido por administración' : (p.ocupado ? 'Ocupado con un envío' : (p.puedeRecibirEnvios ? 'Disponible para asignaciones' : 'No recibe asignaciones')) }}</p>
+        <p><span class="rp-availability" [class.rp-availability-good]="!p.suspendido && p.puedeRecibirEnvios" [class.rp-availability-busy]="p.ocupado">{{p.suspendido ? 'Suspendido' : (p.ocupado ? 'En entrega' : (p.puedeRecibirEnvios ? 'Disponible' : 'No disponible')) }}</span></p>
         <p *ngIf="p.suspendido" class="rp-error" role="alert">Tu cuenta de repartidor está suspendida. Motivo: {{p.motivoSuspension || 'Consultá a administración'}}. Seguís pudiendo usar el modo cliente.</p>
-        <p><strong>Calificación:</strong> {{p.calificacionPromedio ?? 0}} / 5</p>
+        <p><strong>Calificación:</strong>
+          <ng-container *ngIf="promedioAprobado as nota; else sinNota">
+            {{ nota.cantidad ? (calificacionTexto(nota.promedio) + ' / 5') : 'Sin valoraciones' }}
+          </ng-container>
+          <ng-template #sinNota>
+            <span *ngIf="cargandoCalificacion">Consultando…</span>
+            <a *ngIf="!cargandoCalificacion" routerLink="/repartidores/calificaciones">Ver calificaciones</a>
+          </ng-template>
+        </p>
         <p><strong>Vehículo activo:</strong> {{nombreVehiculo(p.vehiculoActId)}}</p>
-        <p class="rp-note">La disponibilidad depende de mantener abierto este panel, tener vehículo y no estar ocupado. Al salir, la sesión de repartidor queda inactiva.</p>
-        <label for="vehiculo-activo">Elegí tu tipo de vehículo</label>
-        <p *ngIf="errorVehiculos" class="rp-error">No se pudo cargar el catálogo. {{errorVehiculos}}</p>
-        <div class="rp-actions">
-          <select id="vehiculo-activo" [(ngModel)]="vehiculoId" [disabled]="ocupada || p.ocupado || cargandoVehiculos || !vehiculos.length">
-            <option [ngValue]="null">Seleccioná un vehículo</option>
-            <option *ngFor="let v of vehiculos" [ngValue]="v.idVehiculo">{{v.tipo}} — {{v.descripcion}}</option>
-          </select>
-          <button type="button" [disabled]="ocupada || p.ocupado || !vehiculoId || vehiculoId === p.vehiculoActId" (click)="cambiarVehiculo()">Asignar vehículo</button>
-        </div>
-        <p *ngIf="!cargandoVehiculos && !vehiculos.length && !errorVehiculos" class="rp-note">Todavía no hay tipos registrados. Un administrador debe cargarlos en Vehículos.</p>
-        <p class="rp-note">El vehículo solo puede cambiarse si no tenés una entrega activa.</p>
+        <p class="rp-note">Tu disponibilidad se actualiza al ingresar a este panel.</p>
+        <a class="rp-profile-link" routerLink="/repartidores/perfil">Cambiar vehículo en Mi perfil →</a>
       </article>
       <article class="rp-card">
         <p class="rp-overline">GANANCIAS</p>
         <h2>{{ formatoMonto(balance) }}</h2>
-        <p>Saldo acumulado de tus entregas</p>
+        <p class="rp-note">Total registrado</p>
         <h3>Movimientos recientes</h3>
         <p *ngIf="!ganancias.length" class="rp-note">Todavía no hay movimientos registrados.</p>
         <div *ngFor="let g of ganancias" class="rp-line">
@@ -42,8 +42,8 @@
       </article>
     </div>
     <article class="rp-card rp-wide">
-      <h2>Mis asignaciones</h2>
-      <p class="rp-note" *ngIf="!activos.length">Todavía no tenés envíos asociados a tu cuenta.</p>
+      <h2>Entregas en curso</h2>
+      <p class="rp-note" *ngIf="!activos.length">No tenés entregas en curso. Revisá las ofertas disponibles.</p>
       <div class="rp-shipment" *ngFor="let envio of activos">
         <div><strong>Envío #{{envio.idEnvio}}</strong><p>{{envio.descripcionPaquete || 'Paquete sin descripción'}} · {{formatoMonto(envio.costoEnvio)}}</p><span class="rp-state">{{envio.estado.replaceAll('_',' ')}}</span></div>
         <div class="rp-addresses" *ngIf="direcciones[envio.idEnvio] as d">
@@ -61,9 +61,9 @@
           <button *ngIf="envio.estado === 'REPARTIDOR_ASIGNADO'" type="button" [disabled]="ocupada" (click)="avanzar(envio,'EN_ORIGEN')">Registrar llegada al origen</button>
           <button *ngIf="envio.estado === 'EN_ORIGEN'" type="button" [disabled]="ocupada" (click)="avanzar(envio,'EN_CAMINO')">Registrar salida hacia destino</button>
         </div>
-        <button type="button" class="rp-ghost" *ngIf="envio.estado === 'REPARTIDOR_ASIGNADO' || envio.estado === 'EN_ORIGEN'" [disabled]="ocupada" (click)="desistir(envio)">Cancelar antes del retiro (con motivo)</button>
-        <p class="rp-note" *ngIf="envio.estado === 'EN_CAMINO'">Si ya retiraste el paquete, no podés cancelarlo: reportá una incidencia.</p>
-        <button type="button" class="rp-ghost" *ngIf="envio.estado === 'EN_CAMINO'" (click)="incidencia(envio)" [disabled]="ocupada">Reportar incidencia</button>
+        <button type="button" class="rp-ghost rp-danger" *ngIf="envio.estado === 'REPARTIDOR_ASIGNADO' || envio.estado === 'EN_ORIGEN'" [disabled]="ocupada" (click)="desistir(envio)">Cancelar asignación</button>
+
+        <button type="button" class="rp-ghost rp-danger" *ngIf="envio.estado === 'EN_CAMINO'" (click)="incidencia(envio)" [disabled]="ocupada">Reportar incidencia</button>
         <p class="rp-note" *ngIf="envio.estado === 'INCIDENCIA'">Incidencia pendiente de resolución administrativa; seguís ocupado.</p>
         <div *ngIf="envio.estado === 'EN_CAMINO'" class="rp-delivery">
           <label [for]="'receptor-' + envio.idEnvio">Persona que recibe</label>
@@ -74,12 +74,12 @@
         </div>
       </div>
     </article>
-    <article class="rp-card rp-wide">
+    <article class="rp-card rp-wide" id="ofertas">
       <h2>Ofertas disponibles</h2>
-      <p class="rp-note">Aceptar una oferta asignará un envío real. El sistema verifica compatibilidad y disponibilidad.</p>
+
       <p *ngIf="!ofertas.length" class="rp-note">No hay ofertas disponibles actualmente.</p>
       <div class="rp-shipment" *ngFor="let oferta of ofertas">
-        <div><strong>Envío #{{oferta.idEnvio}}</strong><p>{{oferta.tipoVehiculo}} · {{formatoMonto(oferta.costoEnvio)}}</p></div>
+        <div><strong>Envío #{{oferta.idEnvio}}</strong><p>{{oferta.tipoVehiculo}} · {{formatoMonto(oferta.costoEnvio)}}</p><small>Oferta disponible para tu vehículo</small></div>
         <button type="button" [disabled]="ocupada || !p.puedeRecibirEnvios" (click)="aceptar(oferta)">Aceptar oferta</button>
       </div>
     </article>

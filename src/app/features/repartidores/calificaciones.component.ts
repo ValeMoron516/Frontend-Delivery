@@ -31,7 +31,7 @@ import { CalificacionRecibida, PromedioCalificaciones } from '../../core/models/
   <section class="cl-page">
     <header class="cl-head">
       <div><span class="cl-eyebrow">DELIVERYAPP · REPARTIDORES</span><h1>Mis calificaciones</h1>
-        <p>Lo que opinan los clientes de tus entregas. Los comentarios son anónimos.</p></div>
+        <p>Valoraciones aprobadas de tus entregas.</p></div>
       <button type="button" class="cl-btn" [disabled]="cargando" (click)="cargar()">{{ cargando ? 'Actualizando…' : 'Actualizar' }}</button>
     </header>
     <p class="cl-msg" *ngIf="error" role="alert">{{ error }}</p>

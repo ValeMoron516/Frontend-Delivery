@@ -8,7 +8,7 @@
       </nav>
       <div class="da-public-actions">
         @if (auth.estaAutenticado()) {
-          <a routerLink="/panel" class="da-btn">Ir a mi panel</a>
+          <a routerLink="/panel" class="da-btn">Mi panel</a>
           <button type="button" class="da-btn secondary da-logout-public" (click)="cerrarSesion()">Cerrar sesión</button>
         } @else {
           <a routerLink="/login" class="da-btn secondary">Iniciar sesión</a>
@@ -17,54 +17,69 @@
       </div>
     </header>
     <main class="da-public-content"><router-outlet /></main>
-    <footer class="da-public-footer"><span>© DeliveryApp</span><span>Envíos y seguimiento por etapas · Sin GPS ni cálculo por distancia</span></footer>
+    <footer class="da-public-footer"><span>© DeliveryApp</span><span>Envíos y seguimiento por etapas</span></footer>
   </div>
 } @else {
   <div class="da-shell">
-    <aside class="da-sidebar" aria-label="Navegación de DeliveryApp">
-      <a class="da-brand" routerLink="/" aria-label="DeliveryApp, ir a la portada"><img src="/branding/logo-delivery.png" alt="DeliveryApp" /></a>
-      <div class="da-account"><span class="da-account-avatar"><app-ui-icon name="user" /></span><span class="da-account-text"><strong>Mi cuenta</strong><small>{{ auth.usuarioActual() }}</small></span></div>
-      <nav class="da-nav" aria-label="Módulos">
-        <span class="da-nav-label">GENERAL</span>
-        <a routerLink="/panel" routerLinkActive="active"><app-ui-icon name="home" /> Mi panel</a>
+    <aside class="da-sidebar" [class.menu-abierto]="menuAbierto()" aria-label="Navegación de DeliveryApp">
+      <div class="da-side-head">
+        <a class="da-brand" routerLink="/panel" aria-label="DeliveryApp, ir a mi panel"><img src="/branding/logo-delivery.png" alt="DeliveryApp" /></a>
+        <button type="button" class="da-mobile-menu" [attr.aria-expanded]="menuAbierto()" aria-controls="da-menu-contenido" (click)="menuAbierto.set(!menuAbierto())">
+          <app-ui-icon name="list" /> <span>{{ menuAbierto() ? 'Cerrar menú' : 'Menú' }}</span>
+        </button>
+      </div>
+      <div id="da-menu-contenido" class="da-menu-content">
+        <div class="da-account"><span class="da-account-avatar"><app-ui-icon name="user" /></span><span class="da-account-text"><strong>{{ nombreModo() }}</strong><small>{{ auth.usuarioActual() }}</small></span></div>
         @if (auth.rolesActuales().includes('CLIENTE') && auth.rolesActuales().length > 1) {
-          <span class="da-nav-label">CAMBIAR ESPACIO</span>
-          <button type="button" (click)="cambiarModo('CLIENTE')">Modo cliente</button>
-          @if (auth.esRepartidor()) { <button type="button" (click)="cambiarModo('REPARTIDOR')">Modo repartidor</button> }
-          @if (auth.esAdministrador()) { <button type="button" (click)="cambiarModo('ADMIN')">Administración</button> }
+          <div class="da-space-switch" role="group" aria-label="Cambiar espacio de trabajo">
+            <span class="da-nav-label">ESPACIO DE TRABAJO</span>
+            <div class="da-space-buttons">
+              <button type="button" [class.mode-active]="auth.modoActivo() === 'CLIENTE'" [attr.aria-pressed]="auth.modoActivo() === 'CLIENTE'" (click)="cambiarModo('CLIENTE')">Cliente</button>
+              @if (auth.esRepartidor()) { <button type="button" [class.mode-active]="auth.modoActivo() === 'REPARTIDOR'" [attr.aria-pressed]="auth.modoActivo() === 'REPARTIDOR'" (click)="cambiarModo('REPARTIDOR')">Repartidor</button> }
+              @if (auth.esAdministrador()) { <button type="button" [class.mode-active]="auth.modoActivo() === 'ADMIN'" [attr.aria-pressed]="auth.modoActivo() === 'ADMIN'" (click)="cambiarModo('ADMIN')">Admin</button> }
+            </div>
+          </div>
         }
-        @if (auth.modoActivo() === 'ADMIN' && auth.esAdministrador()) {
-          <span class="da-nav-label">GESTIÓN</span>
-          <a routerLink="/envios" routerLinkActive="active"><app-ui-icon name="package" /> Envíos</a>
-          <a routerLink="/vehiculos" routerLinkActive="active"><app-ui-icon name="truck" /> Vehículos</a>
-          <a routerLink="/repartidores/aprobaciones" routerLinkActive="active"><app-ui-icon name="check" /> Aprobar repartidores</a>
-          <a routerLink="/repartidores/bajas" routerLinkActive="active"><app-ui-icon name="truck" /> Baja de repartidores</a>
-          <a routerLink="/calificaciones/moderacion" routerLinkActive="active"><app-ui-icon name="shield" /> Moderar calificaciones</a>
-          <a routerLink="/tarifas" routerLinkActive="active"><app-ui-icon name="tag" /> Tarifas</a>
-        } @else if (auth.modoActivo() === 'REPARTIDOR' && auth.esRepartidor()) {
-          <span class="da-nav-label">MI TRABAJO</span>
-          <a routerLink="/repartidores" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><app-ui-icon name="truck" /> Mis entregas y asignaciones</a>
-          <a routerLink="/repartidores/historial" routerLinkActive="active"><app-ui-icon name="list" /> Historial de entregas</a>
-          <a routerLink="/repartidores/ganancias" routerLinkActive="active"><app-ui-icon name="tag" /> Mis ganancias</a>
-          <a routerLink="/repartidores/notificaciones" routerLinkActive="active"><app-ui-icon name="clock" /> Mis notificaciones</a>
-          <a routerLink="/repartidores/calificaciones" routerLinkActive="active"><app-ui-icon name="check" /> Mis calificaciones</a>
-          <a routerLink="/repartidores/perfil" routerLinkActive="active"><app-ui-icon name="user" /> Mi perfil</a>
-        } @else {
-          <span class="da-nav-label">MIS ENVÍOS</span>
-          <a routerLink="/envios/nuevo" routerLinkActive="active"><app-ui-icon name="package" /> Nuevo envío</a>
-          <a routerLink="/envios/mis-envios" routerLinkActive="active"><app-ui-icon name="list" /> Mis envíos y seguimiento</a>
-          <a routerLink="/envios/pendientes" routerLinkActive="active"><app-ui-icon name="clock" /> Solicitudes pendientes</a>
-          <span class="da-nav-label">MI CUENTA</span>
-          @if (!auth.esRepartidor()) {
-            <a routerLink="/repartidores/solicitar-alta" routerLinkActive="active"><app-ui-icon name="truck" /> Solicitar ser repartidor</a>
+        <nav class="da-nav" aria-label="Secciones del espacio actual">
+          <a routerLink="/panel" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page"><app-ui-icon name="home" /> Inicio</a>
+          @if (auth.modoActivo() === 'ADMIN' && auth.esAdministrador()) {
+            <span class="da-nav-label">OPERACIONES</span>
+            <a routerLink="/envios" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="package" /> Envíos</a>
+            <a routerLink="/repartidores/aprobaciones" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="check" /> Solicitudes de alta</a>
+            <a routerLink="/repartidores/bajas" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="user" /> Repartidores</a>
+            <a routerLink="/calificaciones/moderacion" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="shield" /> Moderación</a>
+            <span class="da-nav-label">CONFIGURACIÓN</span>
+            <a routerLink="/vehiculos" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="truck" /> Vehículos</a>
+            <a routerLink="/tarifas" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="tag" /> Tarifas</a>
+          } @else if (auth.modoActivo() === 'REPARTIDOR' && auth.esRepartidor()) {
+            <span class="da-nav-label">MI ACTIVIDAD</span>
+            <a routerLink="/repartidores" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page"><app-ui-icon name="truck" /> Entregas y ofertas</a>
+            <a routerLink="/repartidores/historial" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="list" /> Historial</a>
+            <a routerLink="/repartidores/ganancias" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="tag" /> Ganancias</a>
+            <a routerLink="/repartidores/calificaciones" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="check" /> Calificaciones</a>
+            <a routerLink="/repartidores/notificaciones" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="clock" /> Avisos</a>
+            <span class="da-nav-label">MI CUENTA</span>
+            <a routerLink="/repartidores/perfil" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="user" /> Mi perfil</a>
+          } @else {
+            <span class="da-nav-label">MIS ENVÍOS</span>
+            <a routerLink="/envios/nuevo" class="da-nav-primary" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="package" /> Nuevo envío</a>
+            <a routerLink="/envios/mis-envios" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="list" /> Mis envíos</a>
+            <a routerLink="/envios/pendientes" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="clock" /> Recepciones pendientes</a>
+            @if (!auth.esRepartidor()) {
+              <span class="da-nav-label">MI CUENTA</span>
+              <a routerLink="/repartidores/solicitar-alta" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="truck" /> Ser repartidor</a>
+            }
           }
-        }
-      </nav>
-      <div class="da-side-bottom"><a class="da-website-link" routerLink="/">Ver página de inicio</a><button type="button" (click)="cerrarSesion()"><app-ui-icon name="logout" /> Cerrar sesión</button></div>
+        </nav>
+        <div class="da-side-bottom"><a class="da-website-link" routerLink="/">Página de inicio</a><button type="button" (click)="cerrarSesion()"><app-ui-icon name="logout" /> Cerrar sesión</button></div>
+      </div>
     </aside>
     <div class="da-workspace">
-      <header class="da-topbar"><div class="da-top-label"><span class="da-eyebrow">DELIVERYAPP</span><strong>{{ auth.modoActivo() === 'ADMIN' ? 'Administración' : auth.modoActivo() === 'REPARTIDOR' ? 'Panel del repartidor' : 'Panel de cliente' }}</strong></div><div class="da-top-actions"><span class="da-status-dot"></span><span>Sesión activa</span></div></header>
-      <main class="da-content"><router-outlet /></main>
+      <header class="da-topbar">
+        <div class="da-top-label"><span class="da-eyebrow">{{ nombreModo() }} / {{ tituloActual() }}</span><strong>{{ tituloActual() }}</strong></div>
+        <span class="da-top-role">{{ nombreModo() }}</span>
+      </header>
+      <main class="da-content" id="contenido-principal"><router-outlet (activate)="sincronizarRuta()" /></main>
     </div>
   </div>
 }

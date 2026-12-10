@@ -30,12 +30,12 @@ import { GananciaRepartidor, MetaPaginacion } from '../../core/models/repartidor
   <section class="gn-page">
     <header class="gn-head">
       <div><span class="gn-eyebrow">DELIVERYAPP · REPARTIDORES</span><h1>Mis ganancias</h1>
-        <p>Lo que se te liquidó por cada envío entregado.</p></div>
+        <p>Tu balance y movimientos por entrega.</p></div>
       <button type="button" class="gn-btn" [disabled]="cargando" (click)="cargar(pagina)">{{ cargando ? 'Actualizando…' : 'Actualizar' }}</button>
     </header>
     <p class="gn-msg" *ngIf="error" role="alert">{{ error }}</p>
     <div class="gn-resumen" *ngIf="balance !== null || meta">
-      <div *ngIf="balance !== null"><small>Balance acumulado</small><strong>{{ balance | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong></div>
+      <div *ngIf="balance !== null"><small>Balance acumulado</small><strong>{{ dinero(balance) }}</strong></div>
       <div *ngIf="meta"><small>Liquidaciones registradas</small><strong>{{ meta.totalItems }}</strong></div>
     </div>
     <p class="gn-empty" *ngIf="cargando && !ganancias.length">Cargando tus ganancias…</p>
@@ -43,7 +43,7 @@ import { GananciaRepartidor, MetaPaginacion } from '../../core/models/repartidor
     <div class="gn-list">
       <article class="gn-item" *ngFor="let g of ganancias; trackBy: identificar">
         <div><strong>Envío #{{ g.envioId }}</strong><small>Liquidado el {{ g.fechaLiquidacion | date:'dd/MM/yyyy HH:mm' }}</small></div>
-        <span class="gn-monto">{{ g.montoLiquidado | currency:'ARS':'symbol-narrow':'1.2-2' }}</span>
+        <span class="gn-monto">{{ dinero(g.montoLiquidado) }}</span>
       </article>
     </div>
     <div class="gn-pag" *ngIf="meta && meta.totalPages > 1">
@@ -66,6 +66,7 @@ export class GananciasRepartidorComponent implements OnInit {
   private readonly porPagina = 10;
 
   identificar(_: number, g: GananciaRepartidor): number { return g.idGanancia; }
+  dinero(monto: number | null | undefined): string { return new Intl.NumberFormat('es-AR', {style:'currency',currency:'ARS'}).format(monto ?? 0); }
 
   ngOnInit(): void {
     this.api.sesion().subscribe({

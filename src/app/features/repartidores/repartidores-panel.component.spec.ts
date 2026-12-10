@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { RepartidoresPanelComponent } from './repartidores-panel.component';
 import { RepartidoresService } from '../../core/services/repartidores.service';
 import { VehiculosService } from '../../core/services/vehiculos.service';
@@ -16,6 +16,7 @@ describe('Repartidores - panel y operaciones', () => {
     sesion: ReturnType<typeof vi.fn>; perfil: ReturnType<typeof vi.fn>;
     misEnvios: ReturnType<typeof vi.fn>; ofertas: ReturnType<typeof vi.fn>;
     ganancias: ReturnType<typeof vi.fn>; balance: ReturnType<typeof vi.fn>;
+    promedioCalificaciones: ReturnType<typeof vi.fn>; calificaciones: ReturnType<typeof vi.fn>;
     presencia: ReturnType<typeof vi.fn>; salir: ReturnType<typeof vi.fn>; vehiculoActivo: ReturnType<typeof vi.fn>;
     aceptar: ReturnType<typeof vi.fn>; avanzar: ReturnType<typeof vi.fn>; desistir: ReturnType<typeof vi.fn>; incidencia: ReturnType<typeof vi.fn>;
     confirmarEntrega: ReturnType<typeof vi.fn>; direccionesEnvio: ReturnType<typeof vi.fn>;
@@ -28,6 +29,8 @@ describe('Repartidores - panel y operaciones', () => {
       ofertas: vi.fn().mockReturnValue(of([])),
       ganancias: vi.fn().mockReturnValue(of({ data: [] })),
       balance: vi.fn().mockReturnValue(of(2500)),
+      promedioCalificaciones: vi.fn().mockReturnValue(of({ repartidorId: 7, promedio: 5, cantidad: 1 })),
+      calificaciones: vi.fn().mockReturnValue(of([{ id: 1, repartidorId: 7, envioId: 15, estrellas: 5, comentarioAnonimo: 'Bien', estadoModeracion: 'APROBADA' }])),
       presencia: vi.fn().mockReturnValue(of({ ...perfil })),
       salir: vi.fn().mockReturnValue(of(void 0)),
       vehiculoActivo: vi.fn().mockReturnValue(of({ ...perfil, vehiculoActId: 4 })),
@@ -89,5 +92,30 @@ describe('Repartidores - panel y operaciones', () => {
     pagina.entregar(envio);
     expect(pagina.error).toContain('nombre');
     expect(api.confirmarEntrega).not.toHaveBeenCalled();
+  });
+
+  it('muestra el promedio aprobado en Entregas y ofertas', () => {
+    pagina.cargar();
+    expect(pagina.promedioAprobado).toEqual({ repartidorId: 7, promedio: 5, cantidad: 1 });
+    expect(pagina.cargandoCalificacion).toBe(false);
+  });
+
+  it('recupera la nota desde las calificaciones aprobadas si falla el promedio', () => {
+    api.promedioCalificaciones.mockReturnValue(throwError(() => new Error('Consulta demorada')));
+    api.calificaciones.mockReturnValue(of([
+      { id: 1, repartidorId: 7, envioId: 15, estrellas: 5, estadoModeracion: 'APROBADA' },
+      { id: 2, repartidorId: 7, envioId: 14, estrellas: 1, estadoModeracion: 'RECHAZADA' }
+    ]));
+    pagina.cargar();
+    expect(pagina.promedioAprobado?.promedio).toBe(5);
+    expect(pagina.promedioAprobado?.cantidad).toBe(1);
+  });
+
+  it('no bloquea las entregas si la consulta de calificaciones sigue pendiente', () => {
+    api.promedioCalificaciones.mockReturnValue(NEVER);
+    pagina.cargar();
+    expect(pagina.cargando).toBe(false);
+    expect(pagina.perfil?.idRepartidor).toBe(7);
+    expect(pagina.cargandoCalificacion).toBe(true);
   });
 });
