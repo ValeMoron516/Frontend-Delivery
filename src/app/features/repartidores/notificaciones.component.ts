@@ -31,7 +31,7 @@ import { NotificacionRepartidor } from '../../core/models/repartidor.model';
   <section class="nt-page">
     <header class="nt-head">
       <div><span class="nt-eyebrow">DELIVERYAPP · REPARTIDORES</span><h1>Mis notificaciones</h1>
-        <p>Avisos que el sistema te genera cuando avanza uno de tus envíos.</p></div>
+        <p>Novedades de tus entregas.</p></div>
       <button type="button" class="nt-btn" [disabled]="cargando" (click)="cargar()">{{ cargando ? 'Actualizando…' : 'Actualizar' }}</button>
     </header>
     <p class="nt-msg" *ngIf="error" role="alert">{{ error }}</p>

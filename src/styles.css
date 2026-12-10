@@ -77,3 +77,42 @@ body{background:var(--da-bg);color:var(--da-ink)}
 .dv-bottom-cta{background:linear-gradient(120deg,#ffffff,#eef8ff)}
 @media(max-width:760px){.dv-home-intro{flex-direction:column;align-items:flex-start}.dv-hero-highlight{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.dv-step-card{transition:none}.dv-step-card:hover{transform:none}}
+
+/* UX DELIVERYAPP · mejora transversal sin modificar la paleta existente */
+:root{--da-focus:#2563eb;--da-success:#138366;--da-surface:#fff;--da-soft:#f0f6ff}
+html{scroll-behavior:smooth}
+button,a,input,select,textarea{transition:background-color .14s ease,border-color .14s ease,box-shadow .14s ease}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8cc4fc;outline-offset:3px}
+:is(.da-page-head,.rp-heading,.approval-heading,.md-head,.pf-head,.va-head) h1{line-height:1.16;letter-spacing:-.04em}
+:is(.da-card,.rp-card,.tp-card,.pf-card,.va-card,.da-list-card,.da-track-card){border-color:#dbe5f2;box-shadow:0 8px 24px rgba(19,50,89,.045)}
+:is(.da-list-card,.rp-shipment,.va-item,.md-item){overflow-wrap:anywhere}
+:is(.rp-page,.cotizador,.approval-page,.md-page,.pf-page,.va-page) :is(input,select,textarea){border-radius:11px;border-color:#bfcee1;min-height:44px;background:#fff;color:#152e4f}
+:is(.rp-page,.cotizador,.approval-page,.md-page,.pf-page,.va-page) label{color:#274365}
+:is(.rp-page,.cotizador,.approval-page,.md-page,.pf-page,.va-page) :is(input,select,textarea):focus{border-color:#2563eb;box-shadow:0 0 0 3px #d7e9ff;outline:none}
+:is(.rp-page,.cotizador,.approval-page,.md-page,.pf-page,.va-page) button{min-height:41px}
+:is(.da-list-primary,.rp-page button:not(.rp-ghost),.cotizador .primary,.approval-button:not(.outline),.md-btn.ok,.pf-btn){font-weight:800}
+:is(.da-list-state,.da-track-empty,.rp-warning,.approval-empty,.md-empty){line-height:1.55}
+.dv-role-banner{min-height:205px;padding:31px clamp(23px,3vw,40px);border-radius:21px}
+.dv-role-banner h1{font-size:clamp(30px,3.3vw,41px);margin:7px 0}
+.dv-role-banner p{font-size:13px;line-height:1.55;margin-bottom:18px}
+.dv-role-symbol{width:100px;height:100px;border-radius:23px}
+.dv-role-symbol svg{width:60px;height:60px}
+.dv-role-heading{margin:24px 0 14px}
+.dv-role-heading h2{font-size:25px;margin:2px 0}
+.dv-action-card{min-height:167px;padding:21px;gap:6px;border-radius:15px;box-shadow:0 5px 16px #143a6b0a}
+.dv-action-card strong{font-size:16px}
+.dv-action-card>span:not(.dv-action-icon){line-height:1.45}
+.dv-action-icon{width:42px;height:42px;border-radius:12px;margin-bottom:5px}
+.dv-action-icon svg{height:23px;width:23px}
+.dv-action-card small{padding-top:7px}
+.dv-role-tip{margin-top:16px;padding:14px 18px}
+.cotizador .heading{margin-bottom:19px}
+.cotizador .heading p{font-size:13px;margin:4px 0}
+.cotizador .layout{align-items:start}
+.cotizador .section-head{margin-bottom:14px}
+.cotizador .panel{border-radius:17px}
+.cotizador .result .amount{font-size:clamp(28px,3vw,37px)}
+.cotizador .result{position:sticky;top:22px}
+@media(max-width:1040px){.cotizador .result{position:static}}
+@media(max-width:700px){.dv-role-banner{min-height:0;padding:24px}.dv-action-card{min-height:0}.da-content{max-width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,a,input,select,textarea{transition:none}}

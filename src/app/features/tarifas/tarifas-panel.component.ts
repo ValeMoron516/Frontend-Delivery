@@ -30,6 +30,12 @@ export class TarifasPanelComponent implements OnInit {
   error = '';
   mensaje = '';
   ngOnInit() { this.recargar(); }
+  dinero(valor: number | null | undefined): string {
+    return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(valor ?? 0);
+  }
+  decimal(valor: number | null | undefined, decimales: number): string {
+    return new Intl.NumberFormat('es-AR', { maximumFractionDigits: decimales }).format(valor ?? 0);
+  }
   recargar() {
     this.cargando = true; this.error = '';
     this.api.listar().pipe(finalize(() => { this.cargando = false; this.cd.markForCheck(); }))

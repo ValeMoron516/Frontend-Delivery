@@ -22,14 +22,14 @@ import { CalificacionRecibida, EstadoModeracion } from '../../core/models/repart
     .md-count{display:inline-block;background:#eaf3ff;color:#1d60be;font-weight:750;font-size:12px;padding:6px 12px;border-radius:30px;margin-bottom:14px}
     .md-list{display:grid;gap:12px}
     .md-item{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;background:#fff;border:1px solid #dce6f5;border-radius:16px;padding:16px 18px}
-    .md-item.pend{border-color:#f0d9a0;background:#fffaf0}
+    .md-item.pend{border-left:4px solid #e0b153;background:#fffdfa}
     .md-body{flex:1;min-width:0}
     .md-estrellas{color:#ffc83d;letter-spacing:2px;font-size:18px}
     .md-estrellas .off{color:#c9d6ea}
-    .md-texto{font-size:14px;color:#102a52;margin:8px 0 6px;overflow-wrap:anywhere;white-space:pre-wrap}
+    .md-texto{font-size:15px;font-weight:600;color:#102a52;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55}
     .md-sin{font-size:13px;color:#7a8ca6;font-style:italic;margin:8px 0 6px}
     .md-meta{font-size:11px;color:#7a8ca6}
-    .md-acciones{display:flex;flex-direction:column;gap:8px}
+    .md-acciones{display:flex;flex-direction:column;gap:8px;min-width:125px}
     .md-msg{padding:12px 16px;border-radius:12px;font-size:13px;margin-bottom:16px;background:#fff2ed;border:1px solid #ffd0bd;color:#a13f20}
     .md-okmsg{padding:12px 16px;border-radius:12px;font-size:13px;margin-bottom:16px;background:#effbf4;border:1px solid #b7e2cb;color:#17633e}
     .md-empty{padding:24px;color:#687b94;font-size:13px;background:#fff;border:1px dashed #dce6f5;border-radius:16px}
@@ -39,7 +39,7 @@ import { CalificacionRecibida, EstadoModeracion } from '../../core/models/repart
   <section class="md-page">
     <header class="md-head">
       <div><span class="md-eyebrow">DELIVERYAPP · ADMINISTRACIÓN</span><h1>Moderar calificaciones</h1>
-        <p>Los comentarios quedan pendientes hasta que los revisás. Solo las calificaciones aprobadas se muestran al repartidor y cuentan en su promedio.</p></div>
+        <p>Revisá los comentarios antes de publicarlos.</p></div>
       <button type="button" class="md-btn" [disabled]="cargando" (click)="cargar()">{{ cargando ? 'Actualizando…' : 'Actualizar' }}</button>
     </header>
     <div class="md-tabs" role="tablist" aria-label="Estado de las calificaciones">

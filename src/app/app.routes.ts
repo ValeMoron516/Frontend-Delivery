@@ -1,3 +1,4 @@
+import { AdminEnviosComponent } from './features/envios/admin-envios.component';
 import { AdminBajasRepartidoresComponent } from './features/repartidores/admin-bajas-repartidores.component';
 import { ModeracionCalificacionesComponent } from './features/repartidores/moderacion-calificaciones.component';
 import { VehiculosAdminComponent } from './features/vehiculos/vehiculos-admin.component';
@@ -36,12 +37,7 @@ export const routes: Routes = [
   { path:'envios/pendientes', component:SolicitudesPendientesComponent, canActivate:[authGuard] },
   { path:'envios/nuevo', component:NuevoEnvioComponent, canActivate:[authGuard] },
   { path:'envios/cotizar', component:CotizacionEnvioComponent, canActivate:[authGuard] },
-  { path:'envios', component:DeliverySectionPage, canActivate:[authGuard], data:{area:'ENVÍOS',titulo:'Gestión de envíos',descripcion:'Prepará, solicitá y consultá tus entregas.',resumen:'Cotización conectada y páginas organizadas para el flujo completo de envíos.',icono:'package',opciones:[
-    {titulo:'Cotizar envío',texto:'Consultá el precio real y las opciones compatibles.',icono:'calculator',ruta:'/envios/cotizar'},
-    {titulo:'Solicitar envío',texto:'Confirmación de una cotización y registro del pedido.',icono:'package',ruta:'/envios/solicitar'},
-    {titulo:'Mis envíos',texto:'Listado e historial de solicitudes realizadas.',icono:'list',ruta:'/envios/mis-envios'},
-    {titulo:'Seguimiento',texto:'Etapas registradas, sin geolocalización.',icono:'clock',ruta:'/envios/seguimiento'}
-  ]}},
+  { path:'envios', component:AdminEnviosComponent, canActivate:[authGuard, administracionGuard] },
   { path:'envios/solicitar', component:SolicitudEnvioComponent, canActivate:[authGuard] },
   { path:'envios/mis-envios', component:MisEnviosComponent, canActivate:[authGuard] },
   { path:'envios/seguimiento', component:SeguimientoEnvioComponent, canActivate:[authGuard] },

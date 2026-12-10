@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { finalize, forkJoin, of, switchMap, interval, Subscription } from 'rxjs';
+import { catchError, finalize, forkJoin, map, of, switchMap, interval, Subscription, timeout } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RepartidoresService } from '../../core/services/repartidores.service';
 import { VehiculoCatalogo, VehiculosService } from '../../core/services/vehiculos.service';
-import { DireccionOperativa, DireccionesRepartidor, EnvioRepartidor, GananciaRepartidor, OfertaRepartidor, RepartidorPerfil, SesionRepartidor } from '../../core/models/repartidor.model';
+import { CalificacionRecibida, DireccionOperativa, DireccionesRepartidor, EnvioRepartidor, GananciaRepartidor, OfertaRepartidor, PromedioCalificaciones, RepartidorPerfil, SesionRepartidor } from '../../core/models/repartidor.model';
 
 @Component({
-  selector: 'app-repartidores-panel', standalone: true, imports: [CommonModule, FormsModule],
+  selector: 'app-repartidores-panel', standalone: true, imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './repartidores-panel.component.html',
   styleUrl: './repartidores-panel.component.css'
 })
@@ -24,6 +25,8 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   ofertas: OfertaRepartidor[] = [];
   ganancias: GananciaRepartidor[] = [];
   balance: number | null = null;
+  promedioAprobado: PromedioCalificaciones | null = null;
+  cargandoCalificacion = true;
   cargando = true;
   ocupada = false;
   mensaje = '';
@@ -36,6 +39,7 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   cargandoVehiculos = true;
   esRepartidor = false;
   private latido?: Subscription;
+  private suscripcionCalificacion?: Subscription;
   ngOnInit(): void { this.cargar(); this.cargarVehiculos(); }
   cargarVehiculos(): void {
     this.cargandoVehiculos = true; this.errorVehiculos = '';
@@ -49,6 +53,7 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
     return this.vehiculos.find(v => v.idVehiculo === id)?.tipo ?? 'Vehículo #' + id;
   }
   ngOnDestroy(): void {
+    this.suscripcionCalificacion?.unsubscribe();
     this.latido?.unsubscribe();
     if (this.sesion && this.esRepartidor) this.api.salir(this.sesion.usuarioId).subscribe({ error: () => {} });
   }
@@ -59,6 +64,9 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   }
   private actualizar(): void { this.cd.markForCheck(); }
   cargar(): void {
+    this.suscripcionCalificacion?.unsubscribe();
+    this.promedioAprobado = null;
+    this.cargandoCalificacion = true;
     this.cargando = true; this.error = ''; this.mensaje = ''; this.actualizar();
     this.api.sesion().pipe(switchMap(s => {
       this.sesion = s;
@@ -96,6 +104,13 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
         this.ofertas = data.ofertas;
         this.ganancias = data.ganancias.data;
         this.balance = data.balance;
+        if (this.esRepartidor && this.sesion) {
+          // Consultar el promedio DESPUÉS de las operaciones: no saturar el backend
+          // con seis peticiones simultáneas ni perder la nota por un timeout corto.
+          this.cargarCalificacion(this.sesion.usuarioId);
+        } else {
+          this.cargandoCalificacion = false;
+        }
         this.actualizar();
       },
       error: e => {
@@ -111,11 +126,45 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
         this.ofertas = [];
         this.ganancias = [];
         this.balance = null;
+        this.promedioAprobado = null;
+        this.cargandoCalificacion = false;
         this.error = this.errorTexto(e);
         this.actualizar();
       }
     });
   }
+
+  /** La calificación no debe bloquear las ofertas ni depender de otras solicitudes. */
+  private cargarCalificacion(id: number): void {
+    this.suscripcionCalificacion?.unsubscribe();
+    this.cargandoCalificacion = true;
+    this.suscripcionCalificacion = this.api.promedioCalificaciones(id).pipe(
+      timeout(12000),
+      // Si el resumen demora o falla, recuperamos el promedio desde el listado
+      // aprobado que ya utiliza la pantalla «Mis calificaciones».
+      catchError(() => this.api.calificaciones(id).pipe(
+        timeout(12000),
+        map((lista: CalificacionRecibida[]): PromedioCalificaciones => {
+          const aprobadas = lista.filter(c => c.estadoModeracion === 'APROBADA');
+          return {
+            repartidorId: id,
+            cantidad: aprobadas.length,
+            promedio: aprobadas.length
+              ? aprobadas.reduce((suma, c) => suma + c.estrellas, 0) / aprobadas.length
+              : 0
+          };
+        })
+      )),
+      catchError(() => of(null))
+    ).subscribe({
+      next: promedio => {
+        this.promedioAprobado = promedio;
+        this.cargandoCalificacion = false;
+        this.actualizar();
+      }
+    });
+  }
+
   private errorTexto(e: unknown): string {
     const err = e as HttpErrorResponse;
     if (err.status === 401) return 'Tu sesión venció. Volvé a iniciar sesión.';
@@ -171,6 +220,7 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
     return 'https://www.google.com/maps/search/?api=1&query=' +
       encodeURIComponent(this.formatoDireccion(direccion));
   }
+  calificacionTexto(promedio: number): string { return new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(promedio); }
   formatoMonto(monto: number | null | undefined): string {
     return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(monto ?? 0);
   }

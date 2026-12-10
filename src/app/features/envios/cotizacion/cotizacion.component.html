@@ -4,7 +4,7 @@
     <div>
       <span class="eyebrow">ENVÍOS · COTIZACIÓN</span>
       <h1>{{ tipoSolicitud === 'recibir' ? 'Quiero recibir un paquete' : 'Quiero enviar un paquete' }}</h1>
-      <p>Ingresá los detalles del paquete. DeliveryApp calcula las opciones automáticamente, sin utilizar distancia.</p>
+      <p>Completá los datos y elegí la opción de envío que prefieras.</p>
     </div>
   </header>
 
@@ -13,7 +13,7 @@
     <button type="button" [class.elegido]="tipoSolicitud === 'recibir'" [attr.aria-pressed]="tipoSolicitud === 'recibir'" (click)="seleccionarTipo('recibir')">Recibir paquete</button>
   </div>
   @if (tipoSolicitud === 'recibir') {
-    <div class="message info" role="note"><strong>¿Querés recibir algo?</strong> Elegí dónde lo retiramos y tu dirección de entrega. Si todavía no conocés las medidas, solicitáselas a quien tiene el paquete antes de cotizar. Si no tenés las medidas, <a routerLink="/envios/pendientes" [queryParams]="{tipo:'recibir'}">creá una solicitud pendiente</a> y compartí el enlace para que esa persona las complete.</div>
+    <div class="message info" role="note">¿No sabés cuánto pesa? <a routerLink="/envios/pendientes" [queryParams]="{tipo:'recibir'}">Solicitá los datos del paquete por enlace</a>.</div>
   }
   @if (sesionNecesaria) {
     <div class="message warning" role="alert">
@@ -32,15 +32,15 @@
 
   @if (!sesionNecesaria && paquete.clienteId > 0) {
     <div class="direccion-tools">
-      <span>¿Necesitás una dirección de origen o destino?</span>
+      <span>Mis direcciones</span>
       <button type="button" class="secondary-inline" (click)="mostrandoFormularioDireccion = !mostrandoFormularioDireccion">
-        {{ mostrandoFormularioDireccion ? 'Cerrar formulario' : 'Agregar dirección' }}
+        {{ mostrandoFormularioDireccion ? 'Cancelar' : '+ Agregar dirección' }}
       </button>
     </div>
     @if (mostrandoFormularioDireccion) {
       <form class="panel direccion-form" #direccionForm="ngForm" (ngSubmit)="guardarDireccion(direccionForm)">
         <h2>{{ direcciones.length === 0 ? 'Registrá tu primera dirección' : 'Agregar otra dirección' }}</h2>
-        <p class="help">Guardá una dirección de retiro y otra de entrega. Podés reutilizarlas en próximos envíos; no se calcula el precio según la distancia.</p>
+        <p class="help">Podés reutilizar esta dirección en otros envíos.</p>
         <div class="fields two">
           <div class="field"><label for="direccion-calle">Calle *</label><input id="direccion-calle" name="calle" required maxlength="120" [(ngModel)]="nuevaDireccion.calle" placeholder="Ej.: Av. San Martín" /></div>
           <div class="field"><label for="direccion-numero">Número *</label><input id="direccion-numero" name="numero" required maxlength="20" [(ngModel)]="nuevaDireccion.numero" placeholder="Ej.: 123" /></div>
@@ -59,7 +59,7 @@
   <div class="layout">
     <form class="panel" #cotizacionForm="ngForm" (ngSubmit)="cotizar(cotizacionForm)">
       <div class="section-head"><span class="step">01</span><h2>Origen y destino</h2></div>
-      <p class="help">{{ tipoSolicitud === 'recibir' ? 'Origen: dirección del remitente. Destino: tu dirección de entrega. Agregá las que necesites.' : 'Origen: donde está el paquete. Destino: donde debe entregarse. Podés guardar ambas direcciones.' }}</p>
+      <p class="help">Elegí dónde retirarlo y dónde entregarlo.</p>
       <div class="fields two">
         <div class="field">
           <label for="origen">{{ tipoSolicitud === 'recibir' ? '¿Dónde retiramos el paquete?' : 'Dirección de origen' }}</label>
@@ -89,7 +89,7 @@
         <label for="descripcion">Descripción del contenido</label>
         <input id="descripcion" name="descripcion" type="text" maxlength="255" [(ngModel)]="paquete.descripcionPaquete" (ngModelChange)="invalidarCotizacion()" placeholder="Ej.: caja con libros" />
       </div>
-      @if (tipoSolicitud === 'recibir') { <p class="help">Los datos de peso y medidas deben ser reales. Si no los sabés, consultá primero con quien prepara el paquete; no calcularemos un precio definitivo con medidas inventadas.</p> }
+
       <div class="fields four">
         <div class="field"><label for="peso">Peso (kg)</label><input id="peso" name="peso" type="number" min="0.01" step="0.01" required [(ngModel)]="paquete.pesoPaqueteKg" (ngModelChange)="invalidarCotizacion()" /></div>
         <div class="field"><label for="largo">Largo (cm)</label><input id="largo" name="largo" type="number" min="0.01" step="0.01" required [(ngModel)]="paquete.largoPaqueteCm" (ngModelChange)="invalidarCotizacion()" /></div>
@@ -98,7 +98,7 @@
       </div>
       @if (errorCotizacion) { <p class="message warning" role="alert">{{ errorCotizacion }}</p> }
       <button type="submit" class="primary" [disabled]="cotizando || cargandoDirecciones || direcciones.length < 2 || sesionNecesaria || cotizacionForm.invalid">
-        <app-ui-icon name="calculator" /> {{ cotizando ? 'Calculando cotización…' : 'Calcular precio automático' }}
+        <app-ui-icon name="calculator" /> {{ cotizando ? 'Calculando cotización…' : 'Ver precios disponibles' }}
       </button>
     </form>
 
@@ -108,19 +108,19 @@
         @if (resultado.precioRecomendado !== null) {
           <span class="eyebrow">PRECIO RECOMENDADO</span>
           <strong class="amount">{{ resultado.precioRecomendado | currency:'ARS':'symbol':'1.2-2' }}</strong>
-          <p class="help">Calculado automáticamente según las tarifas vigentes. La disponibilidad del repartidor puede variar.</p>
+          <p class="help">Precio calculado según peso, medidas y vehículo.</p>
         }
         <p class="message info">{{ resultado.mensaje }}</p>
         <h3>Opciones compatibles</h3>
         @for (opcion of resultado.opciones; track opcion.tarifaId) {
           <div class="option" [class.recommended]="opcion.recomendada">
             <div><strong>{{ opcion.tipoVehiculo }}</strong><small>{{ opcion.disponibleAhora ? 'Repartidor disponible ahora' : 'Sin disponibilidad inmediata' }}</small></div>
-            <div class="option-right"><strong>{{ opcion.precio | currency:'ARS':'symbol':'1.2-2' }}</strong>@if (opcion.recomendada) {<span>Recomendada</span>}<button type="button" class="choose-option" (click)="elegirOpcion(opcion.tarifaId)">Elegir y revisar</button></div>
+            <div class="option-right"><strong>{{ opcion.precio | currency:'ARS':'symbol':'1.2-2' }}</strong>@if (opcion.recomendada) {<span>Recomendada</span>}<button type="button" class="choose-option" (click)="elegirOpcion(opcion.tarifaId)">Continuar</button></div>
           </div>
         } @empty { <p class="help">No se encontraron opciones compatibles.</p> }
-        <p class="footnote">La cotización no crea ningún envío. Elegí una opción y confirmá en la siguiente pantalla. La disponibilidad no queda reservada.</p>
+        <p class="footnote">El envío se crea cuando confirmás la opción elegida.</p>
       } @else {
-        <div class="empty"><app-ui-icon name="package" /><strong>Tu cotización aparecerá aquí</strong><p>Completá el formulario y consultá las tarifas disponibles.</p></div>
+        <div class="empty"><app-ui-icon name="package" /><strong>Tu cotización aparecerá aquí</strong><p>Completá los datos y presioná «Ver precios disponibles».</p></div>
       }
     </aside>
   </div>

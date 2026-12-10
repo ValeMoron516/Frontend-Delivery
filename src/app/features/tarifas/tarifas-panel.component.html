@@ -1,9 +1,9 @@
 <div class="da-page-head">
   <div><span class="da-kicker">GESTIÓN · TARIFAS</span><h1 class="da-h1">Tarifas por vehículo</h1>
-    <p class="da-lead">Configurá los límites y los valores reales que usa el sistema para cotizar. Sin distancia ni GPS.</p></div>
+    <p class="da-lead">Definí capacidades y precios para calcular las cotizaciones.</p></div>
   <button class="tp-btn tp-outline" type="button" (click)="recargar()" [disabled]="cargando">Actualizar listado</button>
 </div>
-<section class="tp-note">Solo administradores. Una tarifa con envíos asociados no se puede modificar: para cambiar precios, creá una tarifa nueva. Las cotizaciones y los acuerdos económicos anteriores se conservan.</section>
+<section class="tp-note">Los envíos anteriores conservan el precio confirmado. Revisá los datos antes de guardar una tarifa.</section>
 @if (error) { <div role="alert" class="tp-alert">{{error}}</div> }
 @if (mensaje) { <div role="status" class="tp-ok">{{mensaje}}</div> }
 <section class="tp-grid">
@@ -16,9 +16,9 @@
       <tbody>@for (t of tarifas; track t.id ?? $index) { <tr>
         <td><strong>{{t.tipoVehiculo}}</strong><small>ID {{t.id}}</small></td>
         <td>{{t.pesoMaxKg}} kg<small>{{t.largoMaxCm}} × {{t.anchoMaxCm}} × {{t.altoMaxCm}} cm</small></td>
-        <td>{{t.precioBaseVehiculo | currency:'ARS':'symbol-narrow':'1.2-2'}}</td>
-        <td>{{t.precioPorPesoKg | number:'1.2-4'}}</td>
-        <td>{{t.precioPorVolumenCm3 | number:'1.2-6'}}</td>
+        <td>{{dinero(t.precioBaseVehiculo)}}</td>
+        <td>{{decimal(t.precioPorPesoKg,4)}}</td>
+        <td>{{decimal(t.precioPorVolumenCm3,6)}}</td>
         <td><button class="tp-link" type="button" (click)="editar(t)" [disabled]="eliminandoId !== null">Editar</button> <button class="tp-link" type="button" (click)="eliminar(t)" [disabled]="eliminandoId !== null || guardando">{{eliminandoId === t.id ? 'Eliminando...' : 'Eliminar'}}</button></td>
       </tr> }</tbody></table></div>
     }
@@ -36,7 +36,7 @@
       <label>Alto máx. (cm)<input name="altoMaxCm" type="number" [(ngModel)]="datos.altoMaxCm" required min="0.001" step="any" /></label></div>
       <div class="tp-two"><label>Precio por kg (ARS)<input name="precioPorPesoKg" type="number" [(ngModel)]="datos.precioPorPesoKg" required min="0" step="any" /></label>
       <label>Precio por cm³ (ARS)<input name="precioPorVolumenCm3" type="number" [(ngModel)]="datos.precioPorVolumenCm3" required min="0" step="any" /></label></div>
-      <p class="tp-hint">El volumen se calcula con largo × ancho × alto. El precio final también puede incluir otros conceptos según las reglas del sistema.</p>
+      <p class="tp-hint">Volumen = largo × ancho × alto. Revisá todos los valores antes de guardar.</p>
       <button type="submit" class="tp-btn tp-primary" [disabled]="guardando || formulario.invalid">{{guardando ? 'Guardando...' : editandoId === null ? 'Crear tarifa' : 'Guardar cambios'}}</button>
     </form>
   </div>

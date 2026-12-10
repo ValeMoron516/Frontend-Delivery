@@ -11,9 +11,8 @@ import { DatosVehiculo, VehiculoCatalogo, VehiculosService } from '../../core/se
   <section class="va-page">
     <header class="va-head"><span class="va-eyebrow">DELIVERYAPP · ADMINISTRACIÓN</span>
       <h1>Vehículos de reparto</h1>
-      <p>Gestioná los tipos de vehículos disponibles para los repartidores. Las tarifas se administran por separado.</p>
+      <p>Tipos disponibles para asignar en el perfil del repartidor.</p>
     </header>
-    <div class="va-info">Los repartidores pueden elegir un tipo registrado desde su perfil. La disponibilidad se calcula automáticamente cuando ingresan a sus tareas con un vehículo asignado.</div>
     <p *ngIf="error" class="va-error" role="alert">{{error}}</p>
     <p *ngIf="mensaje" class="va-ok" role="status">{{mensaje}}</p>
     <div class="va-layout">
@@ -22,7 +21,7 @@ import { DatosVehiculo, VehiculoCatalogo, VehiculosService } from '../../core/se
         <p *ngIf="cargando" class="va-note">Consultando vehículos…</p>
         <p *ngIf="!cargando && !vehiculos.length" class="va-note">Todavía no hay tipos de vehículo registrados. Agregá el primero con el formulario.</p>
         <div class="va-item" *ngFor="let v of vehiculos">
-          <div><strong>{{v.tipo}}</strong><p>{{v.descripcion}}</p><small>Identificador #{{v.idVehiculo}}</small></div>
+          <div><strong>{{v.tipo}}</strong><p>{{v.descripcion}}</p><small>ID #{{v.idVehiculo}}</small></div>
           <div class="va-actions"><button type="button" class="va-secondary" [disabled]="ocupado" (click)="editar(v)">Editar</button><button type="button" class="va-delete" [disabled]="ocupado" (click)="eliminar(v)">Eliminar</button></div>
         </div>
         <div class="va-pages" *ngIf="paginas > 1"><button type="button" class="va-secondary" [disabled]="ocupado || cargando || pagina <= 1" (click)="cambiarPagina(-1)">Anterior</button><span>Página {{pagina}} de {{paginas}}</span><button type="button" class="va-secondary" [disabled]="ocupado || cargando || pagina >= paginas" (click)="cambiarPagina(1)">Siguiente</button></div>
