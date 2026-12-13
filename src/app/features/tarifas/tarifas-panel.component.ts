@@ -1,3 +1,4 @@
+import { formatearMontoArs } from '../../shared/monto-ars.pipe';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -31,7 +32,7 @@ export class TarifasPanelComponent implements OnInit {
   mensaje = '';
   ngOnInit() { this.recargar(); }
   dinero(valor: number | null | undefined): string {
-    return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(valor ?? 0);
+    return formatearMontoArs(valor ?? 0);
   }
   decimal(valor: number | null | undefined, decimales: number): string {
     return new Intl.NumberFormat('es-AR', { maximumFractionDigits: decimales }).format(valor ?? 0);
@@ -59,7 +60,7 @@ export class TarifasPanelComponent implements OnInit {
     this.guardando = true; this.error = ''; this.mensaje = '';
     const op = this.editandoId === null ? this.api.crear(this.datos) : this.api.actualizar(this.editandoId, this.datos);
     op.pipe(finalize(() => { this.guardando = false; this.cd.markForCheck(); })).subscribe({
-      next: () => { this.mensaje = this.editandoId === null ? 'Tarifa creada.' : 'Tarifa actualizada.'; this.editandoId = null;
+      next: () => { this.mensaje = this.editandoId === null ? 'Tarifa creada.' : 'Nueva versión de tarifa publicada. Las anteriores se conservan.'; this.editandoId = null;
         this.datos = nuevoFormulario();this.recargar();this.cd.markForCheck(); },
       error: (e: HttpErrorResponse) => { this.error = this.errorHttp(e);this.cd.markForCheck(); }
     });
@@ -89,7 +90,7 @@ export class TarifasPanelComponent implements OnInit {
   private errorHttp(e: HttpErrorResponse) {
     if (e.status === 401) return 'Tu sesión venció. Volvé a iniciar sesión.';
     if (e.status === 403) return 'Solo el administrador puede consultar o administrar estas tarifas.';
-    if (e.status === 409) return 'Esta tarifa ya tiene envíos asociados. Creá una nueva en lugar de modificarla.';
+    if (e.status === 409) return typeof e.error?.message === 'string' ? e.error.message : 'La tarifa cambió o ya existe una vigente para ese vehículo. Actualizá la lista.';
     const detail = typeof e.error === 'object' && e.error && (e.error.message || e.error.mensaje);
     return typeof detail === 'string' ? detail : 'No se pudo completar la operación. Revisá la conexión y volvé a intentar.';
   }

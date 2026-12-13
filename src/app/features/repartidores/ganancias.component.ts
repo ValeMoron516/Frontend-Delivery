@@ -1,3 +1,4 @@
+import { formatearMontoArs } from '../../shared/monto-ars.pipe';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -66,7 +67,7 @@ export class GananciasRepartidorComponent implements OnInit {
   private readonly porPagina = 10;
 
   identificar(_: number, g: GananciaRepartidor): number { return g.idGanancia; }
-  dinero(monto: number | null | undefined): string { return new Intl.NumberFormat('es-AR', {style:'currency',currency:'ARS'}).format(monto ?? 0); }
+  dinero(monto: number | null | undefined): string { return formatearMontoArs(monto ?? 0); }
 
   ngOnInit(): void {
     this.api.sesion().subscribe({

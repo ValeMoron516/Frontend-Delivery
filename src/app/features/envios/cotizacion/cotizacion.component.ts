@@ -1,3 +1,4 @@
+import { MontoArsPipe } from '../../../shared/monto-ars.pipe';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -37,7 +38,7 @@ interface Direccion {
 @Component({
   selector: 'app-cotizacion-envio',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, UiIconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, UiIconComponent, MontoArsPipe],
   templateUrl: './cotizacion.component.html',
   styleUrl: './cotizacion.component.css',
 })

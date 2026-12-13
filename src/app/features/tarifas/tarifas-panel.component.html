@@ -3,7 +3,7 @@
     <p class="da-lead">Definí capacidades y precios para calcular las cotizaciones.</p></div>
   <button class="tp-btn tp-outline" type="button" (click)="recargar()" [disabled]="cargando">Actualizar listado</button>
 </div>
-<section class="tp-note">Los envíos anteriores conservan el precio confirmado. Revisá los datos antes de guardar una tarifa.</section>
+<section class="tp-note">Podés editar peso, dimensiones y precios. Cada cambio genera una nueva versión: los envíos ya confirmados conservan sus condiciones y su importe.</section>
 @if (error) { <div role="alert" class="tp-alert">{{error}}</div> }
 @if (mensaje) { <div role="status" class="tp-ok">{{mensaje}}</div> }
 <section class="tp-grid">
@@ -28,7 +28,7 @@
       @if (editandoId !== null) { <button class="tp-link" type="button" (click)="nuevo()">Cancelar edición</button> }
     </div>
     <form #formulario="ngForm" (ngSubmit)="guardar(formulario)" class="tp-form">
-      <label>Tipo de vehículo <input name="tipoVehiculo" [(ngModel)]="datos.tipoVehiculo" required maxlength="60" placeholder="Ej.: BICICLETA" /></label>
+      <label>Tipo de vehículo <input name="tipoVehiculo" [(ngModel)]="datos.tipoVehiculo" [readonly]="editandoId !== null" required maxlength="60" placeholder="Ej.: BICICLETA" /></label>
       <div class="tp-two"><label>Peso máximo (kg)<input name="pesoMaxKg" type="number" [(ngModel)]="datos.pesoMaxKg" required min="0.001" step="any" /></label>
       <label>Precio base del vehículo (ARS)<input name="precioBaseVehiculo" type="number" [(ngModel)]="datos.precioBaseVehiculo" required min="0.01" step="any" /></label></div>
       <div class="tp-three"><label>Largo máx. (cm)<input name="largoMaxCm" type="number" [(ngModel)]="datos.largoMaxCm" required min="0.001" step="any" /></label>
@@ -36,7 +36,7 @@
       <label>Alto máx. (cm)<input name="altoMaxCm" type="number" [(ngModel)]="datos.altoMaxCm" required min="0.001" step="any" /></label></div>
       <div class="tp-two"><label>Precio por kg (ARS)<input name="precioPorPesoKg" type="number" [(ngModel)]="datos.precioPorPesoKg" required min="0" step="any" /></label>
       <label>Precio por cm³ (ARS)<input name="precioPorVolumenCm3" type="number" [(ngModel)]="datos.precioPorVolumenCm3" required min="0" step="any" /></label></div>
-      <p class="tp-hint">Volumen = largo × ancho × alto. Revisá todos los valores antes de guardar.</p>
+      <p class="tp-hint">Volumen = largo × ancho × alto. Al editar se publica una nueva versión, sin alterar los envíos anteriores. Para otro tipo de vehículo, creá una nueva tarifa.</p>
       <button type="submit" class="tp-btn tp-primary" [disabled]="guardando || formulario.invalid">{{guardando ? 'Guardando...' : editandoId === null ? 'Crear tarifa' : 'Guardar cambios'}}</button>
     </form>
   </div>

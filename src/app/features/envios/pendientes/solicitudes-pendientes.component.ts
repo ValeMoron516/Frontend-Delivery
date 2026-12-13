@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MontoArsPipe } from '../../../shared/monto-ars.pipe';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink, ActivatedRoute } from '@angular/router';
@@ -8,7 +9,7 @@ import { environment } from '../../../../environments/environment';
 import { CotizacionEnvio } from '../../../core/models/envio.model';
 import { SolicitudesPendientesService, SolicitudPendiente, MedidasPaquete } from '../../../core/services/solicitudes-pendientes.service';
 interface Direccion {id:number; calle:string; numero:string; ciudad:string; codigoPostal:string;}
-@Component({standalone:true, selector:'app-solicitudes-pendientes', imports:[CommonModule,FormsModule,RouterLink],
+@Component({standalone:true, selector:'app-solicitudes-pendientes', imports:[CommonModule,FormsModule,RouterLink,MontoArsPipe],
   templateUrl:'./solicitudes-pendientes.component.html',styleUrl:'./solicitudes-pendientes.component.css'})
 export class SolicitudesPendientesComponent implements OnInit {
   private readonly cdr=inject(ChangeDetectorRef);
@@ -23,6 +24,12 @@ export class SolicitudesPendientesComponent implements OnInit {
   cotizaciones:Record<string,CotizacionEnvio>={};
   medidas:MedidasPaquete={descripcionPaquete:'',pesoKg:1,largoCm:20,anchoCm:20,altoCm:20};
   mostrarMedidas=false;
+  modoDatos:'ENLACE'|'YO'='ENLACE';
+  medidasNueva:MedidasPaquete={descripcionPaquete:'',pesoKg:1,largoCm:20,anchoCm:20,altoCm:20};
+  medidasNuevasValidas():boolean {
+    const d=this.medidasNueva;
+    return [d.pesoKg,d.largoCm,d.anchoCm,d.altoCm].every(n=>Number.isFinite(n)&&n>0);
+  }
   ngOnInit(){this.tipo=this.route.snapshot.queryParamMap.get('tipo')==='enviar'?'ENVIAR':'RECIBIR';this.recargar();}
   recargar(){this.cargando=true;this.error='';
     this.http.get<{usuarioId:number}>(`${this.api}/auth/me`).pipe(
@@ -32,10 +39,18 @@ export class SolicitudesPendientesComponent implements OnInit {
   }
   listar(){this.service.listar().subscribe({next:s=>{this.solicitudes=s;this.cdr.markForCheck();},error:()=>{this.error='No se pudieron consultar tus solicitudes pendientes.';this.cdr.markForCheck();}});}
   crear(f:NgForm){this.error='';this.mensaje='';this.enlace='';
-    if(f.invalid||!this.destino||(this.tipo==='ENVIAR'&&!this.origen)||(this.origen!==0&&this.origen===this.destino)||this.trabajando){this.error='Elegí una dirección de entrega y, si la conocés, una de retiro diferente.';return;}
+    const cargarYo=this.tipo==='RECIBIR'&&this.modoDatos==='YO';
+    if(f.invalid||!this.destino||(this.tipo==='ENVIAR'&&!this.origen)||(this.origen!==0&&this.origen===this.destino)||this.trabajando||(cargarYo&&!this.medidasNuevasValidas())){
+      this.error='Completá la dirección de entrega y, si cargás las medidas vos, ingresá peso y dimensiones mayores que cero.';return;
+    }
     this.trabajando=true;
-    this.service.crear({tipo:this.tipo,direccionOrigenId:this.origen||null,direccionDestinoId:this.destino,descripcionPaquete:this.descripcion}).pipe(finalize(()=>{this.trabajando=false;this.cdr.markForCheck();}))
-      .subscribe({next:r=>{this.mensaje='Solicitud pendiente guardada. No se creó ningún envío ni se calculó un precio.';
+    this.service.crear({tipo:this.tipo,direccionOrigenId:this.origen||null,direccionDestinoId:this.destino,descripcionPaquete:this.descripcion,
+      ...(cargarYo?{pesoKg:this.medidasNueva.pesoKg,largoCm:this.medidasNueva.largoCm,
+        anchoCm:this.medidasNueva.anchoCm,altoCm:this.medidasNueva.altoCm}:{})
+    }).pipe(finalize(()=>{this.trabajando=false;this.cdr.markForCheck();}))
+      .subscribe({next:r=>{this.mensaje=cargarYo
+            ? 'Medidas guardadas por vos. Elegí la dirección de retiro si todavía falta y consultá el precio.'
+            : 'Solicitud pendiente guardada. No se creó ningún envío ni se calculó un precio.';
           this.enlace=r.tokenCompartir ? `${window.location.origin}/paquete/compartido/${encodeURIComponent(r.tokenCompartir)}` : '';
           this.listar();this.cdr.markForCheck();},error:e=>{this.error=e.error?.message||'No se pudo guardar la solicitud.';this.cdr.markForCheck();}});
   }
@@ -43,6 +58,11 @@ export class SolicitudesPendientesComponent implements OnInit {
     this.service.fijarOrigen(s.id,id).pipe(finalize(()=>{this.trabajando=false;this.cdr.markForCheck();}))
       .subscribe({next:()=>{delete this.cotizaciones[s.id];this.mensaje='Dirección de retiro guardada.';this.listar();},
         error:e=>{this.error=e.error?.message||'No se pudo guardar el origen.';this.cdr.markForCheck();}});
+  }
+  aceptarRetiroInformado(s:SolicitudPendiente){if(this.trabajando)return;this.trabajando=true;this.error='';
+    this.service.aceptarRetiroInformado(s.id).pipe(finalize(()=>{this.trabajando=false;this.cdr.markForCheck();}))
+      .subscribe({next:()=>{delete this.cotizaciones[s.id];this.mensaje='Dirección informada por el remitente guardada. Ya podés cotizar.';this.recargar();},
+        error:e=>{this.error=e.error?.message||'No se pudo guardar la dirección informada.';this.cdr.markForCheck();}});
   }
   regenerar(s:SolicitudPendiente){if(this.trabajando)return;this.trabajando=true;this.error='';
     this.service.regenerarEnlace(s.id).pipe(finalize(()=>{this.trabajando=false;this.cdr.markForCheck();}))

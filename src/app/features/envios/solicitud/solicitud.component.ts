@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { MontoArsPipe } from '../../../shared/monto-ars.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -16,7 +16,7 @@ import { textoDeError } from '../../../core/utils/mensaje-error';
 @Component({
   selector: 'app-solicitud-envio',
   standalone: true,
-  imports: [CurrencyPipe, RouterLink],
+  imports: [MontoArsPipe, RouterLink],
   template: `
     <section class="da-solicitud">
       <span class="da-kicker">ENVÍOS · CONFIRMACIÓN</span>
@@ -26,7 +26,7 @@ import { textoDeError } from '../../../core/utils/mensaje-error';
         <div class="da-confirmado" role="status">
           <h2>¡Solicitud registrada!</h2>
           <p>Envío #{{ envio.idEnvio }} · Estado: {{ envio.estado.replaceAll('_', ' ') }}</p>
-          <p>Precio confirmado: {{ envio.costoEnvio | currency: 'ARS' : 'symbol' : '1.2-2' }}</p>
+          <p>Precio confirmado: {{ envio.costoEnvio | montoArs }}</p>
           <a class="da-action" routerLink="/envios/mis-envios">Ver mis envíos</a>
         </div>
       } @else if (borrador; as d) {
@@ -49,7 +49,7 @@ import { textoDeError } from '../../../core/utils/mensaje-error';
             <span class="da-kicker">OPCIÓN SELECCIONADA</span>
             <h2>{{ d.opcion.tipoVehiculo }}</h2>
             <strong class="da-price">{{
-              d.opcion.precio | currency: 'ARS' : 'symbol' : '1.2-2'
+              d.opcion.precio | montoArs
             }}</strong>
             <p>
               {{

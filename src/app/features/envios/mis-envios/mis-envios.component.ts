@@ -1,4 +1,5 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { MontoArsPipe } from '../../../shared/monto-ars.pipe';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ import { CalificarRepartidorComponent } from './calificar-repartidor.component';
 @Component({
   selector: 'app-mis-envios',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink, CalificarRepartidorComponent],
+  imports: [MontoArsPipe, DatePipe, RouterLink, CalificarRepartidorComponent],
   template: `
     <section class="da-list-page">
       <div class="da-list-header">
@@ -31,7 +32,7 @@ import { CalificarRepartidorComponent } from './calificar-repartidor.component';
               <div class="da-list-card-head"><div><span class="da-kicker">ENVÍO #{{ envio.idEnvio }}</span><h2>{{ envio.descripcionPaquete || 'Paquete sin descripción' }}</h2></div><span class="da-list-status" [class.da-status-done]="envio.estado === 'ENTREGADO'" [class.da-status-wait]="envio.estado === 'BUSCANDO_REPARTIDOR'" [class.da-status-danger]="envio.estado === 'CANCELADO'">{{ estadoLegible(envio.estado) }}</span></div>
               <div class="da-list-facts">
                 <div><small>Fecha de solicitud</small><strong>{{ envio.fechaSolicitud ? (envio.fechaSolicitud | date:'dd/MM/yyyy HH:mm') : 'No informada' }}</strong></div>
-                <div><small>Precio confirmado</small><strong>{{ envio.costoEnvio | currency:'ARS':'symbol':'1.2-2' }}</strong></div>
+                <div><small>Precio confirmado</small><strong>{{ envio.costoEnvio | montoArs }}</strong></div>
                 <div><small>Peso</small><strong>{{ envio.pesoPaqueteKg }} kg</strong></div>
                 <div><small>Asignación</small><strong>{{ envio.repartidorId ? 'Con repartidor' : 'Sin asignar' }}</strong></div>
               </div>
