@@ -1,3 +1,4 @@
+import { MontoArsPipe } from '../../shared/monto-ars.pipe';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
@@ -12,7 +13,7 @@ type OrdenHistorial = 'recientes' | 'antiguos';
 @Component({
   selector: 'app-historial-repartidor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MontoArsPipe],
   styles: [`
     .hs-page{max-width:1060px;margin:0 auto;color:#102a52}
     .hs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:12px 0 24px}
@@ -125,7 +126,7 @@ type OrdenHistorial = 'recientes' | 'antiguos';
               {{ e.estado.replaceAll('_', ' ') }}
             </span>
           </div>
-          <p class="hs-money">{{ e.costoEnvio | currency:'ARS':'symbol-narrow':'1.0-0' }}</p>
+          <p class="hs-money">{{ e.costoEnvio | montoArs }}</p>
           <div class="hs-date-grid">
             <div><span>Solicitado</span><strong>{{ e.fechaSolicitud | date:'dd/MM/yyyy HH:mm' }}</strong></div>
             <div *ngIf="e.fechaEntrega"><span>Entregado</span><strong>{{ e.fechaEntrega | date:'dd/MM/yyyy HH:mm' }}</strong></div>

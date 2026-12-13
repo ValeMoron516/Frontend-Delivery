@@ -1,3 +1,4 @@
+import { formatearMontoArs } from '../../shared/monto-ars.pipe';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -101,7 +102,7 @@ export class PerfilRepartidorComponent implements OnInit {
 
   calificacionTexto(promedio: number): string { return new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(promedio); }
   dinero(monto: number | null | undefined): string {
-    return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(monto ?? 0);
+    return formatearMontoArs(monto ?? 0);
   }
 
   nombreVehiculo(id: number | null): string {

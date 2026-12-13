@@ -1,3 +1,4 @@
+import { formatearMontoArs } from '../../shared/monto-ars.pipe';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
@@ -59,7 +60,7 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   }
   private iniciarPresencia(id: number): void {
     if (this.latido) return;
-    this.api.presencia(id).subscribe({ next: p => { this.perfil = p; this.actualizar(); }, error: () => {} });
+    // El primer registro de presencia se completa en cargar(), antes de consultar ofertas.
     this.latido = interval(20000).subscribe(() => this.api.presencia(id).subscribe({ error: () => {} }));
   }
   private actualizar(): void { this.cd.markForCheck(); }
@@ -80,14 +81,21 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
           balance: null as number | null
         });
       }
-      this.iniciarPresencia(s.usuarioId);
-      return forkJoin({
-        perfil: this.api.perfil(s.usuarioId),
-        activos: this.api.misEnvios(s.usuarioId),
-        ofertas: this.api.ofertas(),
-        ganancias: this.api.ganancias(s.usuarioId),
-        balance: this.api.balance(s.usuarioId)
-      });
+      // Registrar disponibilidad ANTES de solicitar las ofertas: si se hacen
+      // en paralelo, el backend puede devolver una lista vacia por una carrera.
+      return this.api.presencia(s.usuarioId).pipe(
+        catchError(() => of(null)), // Un repartidor suspendido puede seguir viendo su historial.
+        switchMap(() => {
+          this.iniciarPresencia(s.usuarioId);
+          return forkJoin({
+            perfil: this.api.perfil(s.usuarioId),
+            activos: this.api.misEnvios(s.usuarioId),
+            ofertas: this.api.ofertas(),
+            ganancias: this.api.ganancias(s.usuarioId),
+            balance: this.api.balance(s.usuarioId)
+          });
+        })
+      );
     }), finalize(() => { this.cargando = false; this.actualizar(); })).subscribe({
       next: data => {
         this.perfil = data.perfil;
@@ -222,6 +230,6 @@ export class RepartidoresPanelComponent implements OnInit, OnDestroy {
   }
   calificacionTexto(promedio: number): string { return new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(promedio); }
   formatoMonto(monto: number | null | undefined): string {
-    return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(monto ?? 0);
+    return formatearMontoArs(monto ?? 0);
   }
 }

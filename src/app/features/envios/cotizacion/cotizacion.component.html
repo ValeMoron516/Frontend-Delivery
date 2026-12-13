@@ -107,7 +107,7 @@
       @if (cotizacion; as resultado) {
         @if (resultado.precioRecomendado !== null) {
           <span class="eyebrow">PRECIO RECOMENDADO</span>
-          <strong class="amount">{{ resultado.precioRecomendado | currency:'ARS':'symbol':'1.2-2' }}</strong>
+          <strong class="amount">{{ resultado.precioRecomendado | montoArs }}</strong>
           <p class="help">Precio calculado según peso, medidas y vehículo.</p>
         }
         <p class="message info">{{ resultado.mensaje }}</p>
@@ -115,7 +115,7 @@
         @for (opcion of resultado.opciones; track opcion.tarifaId) {
           <div class="option" [class.recommended]="opcion.recomendada">
             <div><strong>{{ opcion.tipoVehiculo }}</strong><small>{{ opcion.disponibleAhora ? 'Repartidor disponible ahora' : 'Sin disponibilidad inmediata' }}</small></div>
-            <div class="option-right"><strong>{{ opcion.precio | currency:'ARS':'symbol':'1.2-2' }}</strong>@if (opcion.recomendada) {<span>Recomendada</span>}<button type="button" class="choose-option" (click)="elegirOpcion(opcion.tarifaId)">Continuar</button></div>
+            <div class="option-right"><strong>{{ opcion.precio | montoArs }}</strong>@if (opcion.recomendada) {<span>Recomendada</span>}<button type="button" class="choose-option" (click)="elegirOpcion(opcion.tarifaId)">Continuar</button></div>
           </div>
         } @empty { <p class="help">No se encontraron opciones compatibles.</p> }
         <p class="footnote">El envío se crea cuando confirmás la opción elegida.</p>
