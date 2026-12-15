@@ -71,7 +71,19 @@ export class AdminAltasComponent implements OnInit {
  cargar(){
    this.cargando=true;
    this.api.solicitudes().subscribe({next:r=>{this.solicitudes=r;this.cargando=false;this.cdr.markForCheck();},error:e=>{this.cargando=false;this.cdr.markForCheck();this.error=true;this.mensaje='No se pudieron cargar las solicitudes. '+textoDeError(e);}});
-   this.http.get<EnvioRepartidor[]>(this.base+'/envios').subscribe({next:r=>this.incidencias=r.filter(e=>e.estado==='INCIDENCIA'),error:()=>this.incidencias=[]});
+   this.http.get<EnvioRepartidor[]>(this.base+'/envios').subscribe({
+  next: r => {
+    this.incidencias = r.filter(e => e.estado === 'INCIDENCIA');
+    this.cdr.markForCheck();
+  },
+  error: e => {
+    console.error('Error al cargar incidencias:', e);
+    this.incidencias = [];
+    this.error = true;
+    this.mensaje = 'No se pudieron cargar las incidencias.';
+    this.cdr.markForCheck();
+  }
+});
  }
  aprobar(s:SolicitudRepartidor){
    if(!confirm('¿Aprobar a '+s.nombre+' como repartidor?'))return;
